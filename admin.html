@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS Admin — Question Manager</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f6f8;
+    --white: #fff;
+    --border: #d0d5dd;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --primary: #1a3c6e;
+    --primary-h: #15315a;
+    --accent: #2563eb;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --radius: 8px;
+  }
+
+  body { font-family: Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── LOCK SCREEN ── */
+  #lock-screen {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 24px;
+  }
+  .lock-card {
+    background: var(--white); border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    padding: 48px 40px; max-width: 400px; width: 100%; text-align: center;
+  }
+  .lock-card .lock-icon { font-size: 40px; margin-bottom: 16px; }
+  .lock-card h1 { font-size: 22px; color: var(--primary); margin-bottom: 6px; }
+  .lock-card p { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+  .lock-field { margin-bottom: 20px; text-align: left; }
+  .lock-field label { display: block; font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .lock-field input {
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+    border-radius: var(--radius); font-size: 15px; outline: none; transition: border-color .2s;
+  }
+  .lock-field input:focus { border-color: var(--accent); }
+  .btn-unlock {
+    width: 100%; padding: 13px; background: var(--primary); color: white; border: none;
+    border-radius: var(--radius); font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s;
+  }
+  .btn-unlock:hover { background: var(--primary-h); }
+  .lock-error { margin-top: 12px; font-size: 13px; color: var(--danger); display: none; }
+
+  /* ── ADMIN APP ── */
+  #admin-app { display: none; }
+  #admin-app.visible { display: block; }
+
+  .top-bar {
+    background: var(--primary); color: white; height: 56px; padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+  .top-bar h1 { font-size: 16px; font-weight: 700; letter-spacing: .5px; }
+  .top-bar .view-link { font-size: 12px; color: rgba(255,255,255,.75); text-decoration: none; transition: color .2s; }
+  .top-bar .view-link:hover { color: white; }
+
+  .admin-body { max-width: 900px; margin: 0 auto; padding: 32px 20px; display: flex; flex-direction: column; gap: 28px; }
+
+  /* ── SETTINGS PANEL (GitHub) ── */
+  .panel { background: var(--white); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+  .panel-header {
+    padding: 16px 24px; background: #f9fafb; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-header h2 { font-size: 15px; font-weight: 700; color: var(--primary); }
+  .panel-header .panel-badge { font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: #dbeafe; color: #1d4ed8; }
+  .panel-body { padding: 24px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12px; font-weight: 700; color: var(--text); }
+  .form-group .hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .form-group input, .form-group textarea, .form-group select {
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: var(--radius);
+    font-size: 13px; color: var(--text); outline: none; transition: border-color .2s;
+    font-family: Arial, sans-serif;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent); }
+  .form-group input[type="password"] { font-family: Arial, sans-serif; letter-spacing: 2px; }
+  .form-group textarea { resize: vertical; line-height: 1.6; min-height: 110px; }
+
+  .save-settings-btn {
+    padding: 9px 22px; background: var(--accent); color: white; border: none;
+    border-radius: var(--radius); font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s;
+  }
+  .save-settings-btn:hover { background: #1d4ed8; }
+
+  /* ── IMAGE UPLOAD ── */
+  .image-upload-zone {
+    border: 2px dashed var(--border); border-radius: var(--radius); padding: 24px;
+    text-align: center; cursor: pointer; transition: border-color .2s, background .2s;
+    background: #fafafa; position: relative;
+  }
+  .image-upload-zone:hover { border-color: var(--accent); background: #eff6ff; }
+  .image-upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .upload-icon { font-size: 28px; margin-bottom: 8px; }
+  .upload-text { font-size: 13px; color: var(--muted); }
+  .upload-text strong { color: var(--accent); }
+  .image-preview { margin-top: 16px; display: none; }
+  .image-preview img { max-width: 100%; max-height: 280px; border-radius: 8px; border: 1px solid var(--border); }
+  .image-preview .img-meta { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .btn-remove-img { margin-top: 8px; padding: 4px 12px; background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+  /* ── PUBLISH BUTTON ── */
+  .publish-bar {
+    display: flex; align-items: center; gap: 16px; padding: 20px 24px;
+    background: #f0fdf4; border: 1px solid #86efac; border-radius: 12px;
+  }
+  .btn-publish {
+    padding: 12px 32px; background: var(--success); color: white; border: none;
+    border-radius: var(--radius); font-size: 15px; font-weight: 700; cursor: pointer;
+    transition: background .2s; white-space: nowrap;
+  }
+  .btn-publish:hover { background: #15803d; }
+  .btn-publish:disabled { background: #9ca3af; cursor: not-allowed; }
+  .publish-status { font-size: 13px; color: var(--muted); flex: 1; }
+  .publish-status.ok { color: var(--success); font-weight: 600; }
+  .publish-status.err { color: var(--danger); font-weight: 600; }
+  .publish-status.loading { color: var(--accent); }
+
+  /* ── DIVIDER ── */
+  hr { border: none; border-top: 1px solid var(--border); }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px; padding: 12px 20px;
+    background: #1a1a2e; color: white; border-radius: var(--radius);
+    font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px rgba(0,0,0,.2);
+    opacity: 0; transform: translateY(8px); transition: all .3s; pointer-events: none; z-index: 9999;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.success { background: #15803d; }
+  #toast.error { background: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lock-screen">
+  <div class="lock-card">
+    <div class="lock-icon">&#128274;</div>
+    <h1>Admin Panel</h1>
+    <p>IELTS Exam Question Manager<br>Enter the admin password to continue.</p>
+    <div class="lock-field">
+      <label>Password</label>
+      <input type="password" id="pwd-input" placeholder="Enter password"
+             onkeydown="if(event.key==='Enter') unlock()">
+    </div>
+    <button class="btn-unlock" onclick="unlock()">Unlock</button>
+    <div class="lock-error" id="lock-error">Incorrect password. Try again.</div>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="admin-app">
+  <div class="top-bar">
+    <h1>&#128221; IELTS Admin — Question Manager</h1>
+    <a href="index.html" class="view-link">&#128065; View exam &rarr;</a>
+  </div>
+
+  <div class="admin-body">
+
+    <!-- GITHUB SETTINGS -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>&#9881; GitHub Connection Settings</h2>
+        <span class="panel-badge">One-time setup</span>
+      </div>
+      <div class="panel-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.6;">
+          These settings tell the admin panel where to publish your questions. Fill these in once after setting up GitHub. See <strong>SETUP.md</strong> for detailed instructions.
+        </p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>GitHub Username</label>
+            <input type="text" id="gh-user" placeholder="e.g. yourname" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="form-group">
+            <label>Repository Name</label>
+            <input type="text" id="gh-repo" placeholder="e.g. ielts-exam" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-group">
+            <label>GitHub Personal Access Token</label>
+            <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+            <span class="hint">Stored only in your browser (localStorage). Never shared.</span>
+          </div>
+        </div>
+        <button class="save-settings-btn" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+
+    <!-- TASK 1 -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Task 1 — Chart / Graph</h2>
+        <span class="panel-badge">Min. 150 words</span>
+      </div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="form-group">
+          <label>Chart / Diagram Type</label>
+          <input type="text" id="t1-type" placeholder="e.g. Bar Chart, Line Graph, Table, Process Diagram" spellcheck="false">
+        </div>
+        <div class="form-group">
+          <label>Question Prompt</label>
+          <textarea id="t1-prompt" rows="5" placeholder="Type the full Task 1 question here. Use a new line between paragraphs." spellcheck="false"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Chart / Graph Image</label>
+          <div class="image-upload-zone" id="upload-zone" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+            <input type="file" id="t1-image-input" accept="image/*" onchange="handleImageFile(this.files[0])">
+            <div class="upload-icon">&#128444;</div>
+            <div class="upload-text">
+              <strong>Click to upload</strong> or drag &amp; drop<br>
+              PNG, JPG, GIF, WebP — any size
+            </div>
+          </div>
+          <div class="image-preview" id="img-preview">
+            <img id="img-preview-el" src="" alt="Preview">
+            <div class="img-meta" id="img-meta"></div>
+            <button class="btn-remove-img" onclick="removeImage()">&#10005; Remove image</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASK 2 -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Task 2 — Essay</h2>
+        <span class="panel-badge">Min. 250 words</span>
+      </div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="form-group">
+          <label>Essay Type</label>
+          <select id="t2-type">
+            <option value="Opinion Essay">Opinion Essay</option>
+            <option value="Discussion Essay">Discussion Essay</option>
+            <option value="Problem &amp; Solution">Problem &amp; Solution</option>
+            <option value="Two-Part Question">Two-Part Question</option>
+            <option value="Agree / Disagree">Agree / Disagree</option>
+            <option value="Advantages &amp; Disadvantages">Advantages &amp; Disadvantages</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Question Prompt</label>
+          <textarea id="t2-prompt" rows="6" placeholder="Type the full Task 2 essay question here." spellcheck="false"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- PUBLISH -->
+    <div class="publish-bar">
+      <button class="btn-publish" id="publish-btn" onclick="publishQuestions()">&#128640; Publish to Live Exam</button>
+      <div class="publish-status" id="publish-status">Fill in the questions above and click Publish to update the live exam.</div>
+    </div>
+
+  </div><!-- /admin-body -->
+</div><!-- /admin-app -->
+
+<div id="toast"></div>
+
+<script>
+/* ── CONFIG ── */
+const ADMIN_PASSWORD = 'ielts2024admin'; // Change this to your preferred password
+const SETTINGS_KEY   = 'ielts_admin_settings';
+const QUESTIONS_PATH = 'questions.json';
+
+/* ── LOCK / UNLOCK ── */
+function unlock() {
+  const pwd = document.getElementById('pwd-input').value;
+  if (pwd === ADMIN_PASSWORD) {
+    document.getElementById('lock-screen').style.display = 'none';
+    document.getElementById('admin-app').classList.add('visible');
+    loadSettings();
+    loadCurrentQuestions();
+  } else {
+    document.getElementById('lock-error').style.display = 'block';
+    document.getElementById('pwd-input').value = '';
+    document.getElementById('pwd-input').focus();
+  }
+}
+
+/* ── SETTINGS (localStorage) ── */
+function saveSettings() {
+  const s = {
+    user:  document.getElementById('gh-user').value.trim(),
+    repo:  document.getElementById('gh-repo').value.trim(),
+    token: document.getElementById('gh-token').value.trim()
+  };
+  if (!s.user || !s.repo || !s.token) { showToast('Please fill in all three GitHub fields.', 'error'); return; }
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+  showToast('Settings saved to your browser.', 'success');
+}
+
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    if (s.user)  document.getElementById('gh-user').value  = s.user;
+    if (s.repo)  document.getElementById('gh-repo').value  = s.repo;
+    if (s.token) document.getElementById('gh-token').value = s.token;
+  } catch(e) {}
+}
+
+function getSettings() {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch(e) { return {}; }
+}
+
+/* ── LOAD CURRENT QUESTIONS (pre-fill form) ── */
+async function loadCurrentQuestions() {
+  try {
+    const r = await fetch('questions.json?v=' + Date.now());
+    if (!r.ok) return;
+    const q = await r.json();
+    if (q.task1) {
+      document.getElementById('t1-type').value   = q.task1.type   || '';
+      document.getElementById('t1-prompt').value = q.task1.prompt || '';
+      if (q.task1.image) { showImagePreview(q.task1.image, 'Current image loaded'); }
+    }
+    if (q.task2) {
+      document.getElementById('t2-prompt').value = q.task2.prompt || '';
+      const sel = document.getElementById('t2-type');
+      const opt = Array.from(sel.options).find(o => o.value === q.task2.type);
+      if (opt) sel.value = q.task2.type;
+    }
+  } catch(e) {}
+}
+
+/* ── IMAGE HANDLING ── */
+let currentImageDataURL = '';
+
+function handleImageFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('Please upload an image file.', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    currentImageDataURL = e.target.result;
+    const kb = Math.round(file.size / 1024);
+    showImagePreview(currentImageDataURL, `${file.name} (${kb} KB)`);
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (file) handleImageFile(file);
+}
+
+function showImagePreview(src, meta) {
+  currentImageDataURL = src;
+  document.getElementById('img-preview-el').src = src;
+  document.getElementById('img-meta').textContent = meta || '';
+  document.getElementById('img-preview').style.display = 'block';
+  document.getElementById('upload-zone').style.display = 'none';
+}
+
+function removeImage() {
+  currentImageDataURL = '';
+  document.getElementById('img-preview').style.display = 'none';
+  document.getElementById('upload-zone').style.display = 'block';
+  document.getElementById('t1-image-input').value = '';
+}
+
+/* ── PUBLISH ── */
+async function publishQuestions() {
+  const settings = getSettings();
+  if (!settings.user || !settings.repo || !settings.token) {
+    showToast('Save GitHub settings first (at the top).', 'error'); return;
+  }
+
+  const t1type   = document.getElementById('t1-type').value.trim();
+  const t1prompt = document.getElementById('t1-prompt').value.trim();
+  const t2type   = document.getElementById('t2-type').value;
+  const t2prompt = document.getElementById('t2-prompt').value.trim();
+
+  if (!t1type || !t1prompt) { showToast('Please fill in the Task 1 type and prompt.', 'error'); return; }
+  if (!t2prompt)             { showToast('Please fill in the Task 2 prompt.', 'error'); return; }
+  if (!currentImageDataURL)  { showToast('Please upload a Task 1 image.', 'error'); return; }
+
+  const payload = {
+    task1: { type: t1type, prompt: t1prompt, image: currentImageDataURL },
+    task2: { type: t2type, prompt: t2prompt }
+  };
+
+  const btn = document.getElementById('publish-btn');
+  const status = document.getElementById('publish-status');
+  btn.disabled = true;
+  btn.textContent = 'Publishing...';
+  status.className = 'publish-status loading';
+  status.textContent = 'Connecting to GitHub...';
+
+  try {
+    // 1. Get current file SHA (needed for update)
+    const shaResp = await fetch(
+      `https://api.github.com/repos/${settings.user}/${settings.repo}/contents/${QUESTIONS_PATH}`,
+      { headers: { 'Authorization': 'token ' + settings.token, 'Accept': 'application/vnd.github.v3+json' } }
+    );
+
+    let sha = '';
+    if (shaResp.ok) {
+      const shaData = await shaResp.json();
+      sha = shaData.sha;
+    } else if (shaResp.status !== 404) {
+      throw new Error('GitHub API error: ' + shaResp.status);
+    }
+
+    status.textContent = 'Uploading questions...';
+
+    // 2. Encode content as base64
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+
+    // 3. PUT to GitHub
+    const body = {
+      message: 'Update exam questions via admin panel',
+      content: encoded,
+      ...(sha ? { sha } : {})
+    };
+
+    const putResp = await fetch(
+      `https://api.github.com/repos/${settings.user}/${settings.repo}/contents/${QUESTIONS_PATH}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Authorization': 'token ' + settings.token,
+          'Accept': 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      }
+    );
+
+    if (!putResp.ok) {
+      const errData = await putResp.json();
+      throw new Error(errData.message || 'GitHub PUT failed: ' + putResp.status);
+    }
+
+    status.className = 'publish-status ok';
+    status.textContent = '&#10003; Published! Netlify will rebuild in ~10 seconds. Refresh the exam to confirm.';
+    showToast('Questions published successfully!', 'success');
+
+  } catch(e) {
+    status.className = 'publish-status err';
+    status.textContent = 'Error: ' + e.message;
+    showToast('Publish failed: ' + e.message, 'error');
+  }
+
+  btn.disabled = false;
+  btn.textContent = '&#128640; Publish to Live Exam';
+}
+
+/* ── TOAST ── */
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (type ? ' ' + type : '');
+  setTimeout(() => { t.className = ''; }, 3500);
+}
+
+/* ── KEYBOARD ── */
+document.getElementById('pwd-input').focus();
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('lock-screen').style.display !== 'none') unlock();
+});
+</script>
+</body>
+</html>

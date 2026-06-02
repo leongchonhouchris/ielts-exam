@@ -1,0 +1,30 @@
+# Netlify configuration for IELTS Exam Simulator
+# No build step needed — pure static files
+
+[build]
+  publish = "."
+
+# Cache-bust questions.json so updates appear immediately after publish
+[[headers]]
+  for = "/questions.json"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    Pragma        = "no-cache"
+    Expires       = "0"
+
+# Serve HTML files with correct content type
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Protect admin panel with a Basic Auth header (optional extra layer)
+# Uncomment the lines below if you want browser-level password protection
+# in addition to the in-page password.
+#
+# [[redirects]]
+#   from    = "/admin.html"
+#   to      = "/admin.html"
+#   status  = 200
+#   [redirects.headers]
+#     Basic-Auth = "admin:YourNetlifyPassword"

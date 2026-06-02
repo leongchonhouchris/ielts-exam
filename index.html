@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS Academic Writing Exam Simulator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f6f8;
+    --white: #ffffff;
+    --border: #d0d5dd;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --primary: #1a3c6e;
+    --primary-hover: #15315a;
+    --accent: #2563eb;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --tab-active-bg: #1a3c6e;
+    --tab-active-text: #ffffff;
+    --tab-inactive-bg: #e5e7eb;
+    --tab-inactive-text: #374151;
+    --radius: 8px;
+  }
+
+  body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── LOADING ── */
+  #screen-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--bg);
+  }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 4px solid #e5e7eb;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-family: Arial, sans-serif; font-size: 14px; color: var(--muted); }
+
+  /* ── ERROR ── */
+  #screen-error {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  #screen-error.active { display: flex; }
+  .error-card {
+    background: white; border-radius: 12px; padding: 40px; max-width: 420px;
+    text-align: center; border: 1px solid #fecaca;
+  }
+  .error-card h2 { color: var(--danger); font-size: 20px; margin-bottom: 10px; }
+  .error-card p { font-family: Arial, sans-serif; font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── START SCREEN ── */
+  #screen-start { display: none; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+  #screen-start.active { display: flex; }
+
+  .start-card {
+    background: var(--white); border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    padding: 48px 40px; max-width: 560px; width: 100%; text-align: center;
+  }
+  .start-card .logo { font-size: 13px; font-family: Arial, sans-serif; font-weight: 700; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .start-card h1 { font-size: 26px; font-weight: 700; color: var(--primary); margin-bottom: 6px; line-height: 1.3; }
+  .start-card .subtitle { font-size: 14px; color: var(--muted); font-family: Arial, sans-serif; margin-bottom: 32px; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 32px; text-align: left; }
+  .info-box { background: var(--bg); border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+  .info-box .label { font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .info-box .value { font-size: 14px; font-family: Arial, sans-serif; color: var(--text); font-weight: 600; }
+
+  .instructions { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius); padding: 16px; margin-bottom: 28px; text-align: left; }
+  .instructions p { font-size: 13px; font-family: Arial, sans-serif; color: #1e40af; line-height: 1.6; margin-bottom: 4px; }
+  .instructions p:last-child { margin-bottom: 0; }
+
+  .name-field { margin-bottom: 24px; text-align: left; }
+  .name-field label { display: block; font-size: 13px; font-family: Arial, sans-serif; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .name-field input {
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius);
+    font-size: 15px; font-family: Arial, sans-serif; color: var(--text); outline: none; transition: border-color 0.2s;
+  }
+  .name-field input:focus { border-color: var(--accent); }
+
+  .btn-start {
+    width: 100%; padding: 14px; background: var(--primary); color: white; border: none;
+    border-radius: var(--radius); font-size: 16px; font-family: Arial, sans-serif; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.5px; transition: background 0.2s;
+  }
+  .btn-start:hover { background: var(--primary-hover); }
+
+  /* ── EXAM SCREEN ── */
+  #screen-exam { display: none; flex-direction: column; min-height: 100vh; }
+  #screen-exam.active { display: flex; }
+
+  .exam-header {
+    background: var(--primary); color: white; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .exam-header .exam-title { font-size: 14px; font-family: Arial, sans-serif; font-weight: 700; letter-spacing: 0.5px; opacity: 0.9; }
+  .exam-header .candidate-name { font-size: 13px; font-family: Arial, sans-serif; opacity: 0.7; }
+
+  .timer-block { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); border-radius: 6px; padding: 6px 14px; }
+  #timer-display { font-size: 20px; font-family: 'Courier New', monospace; font-weight: 700; letter-spacing: 2px; color: white; transition: color 0.3s; }
+  #timer-display.warning { color: #fbbf24; }
+  #timer-display.danger { color: #f87171; animation: blink 1s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .exam-body { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  .tabs-sidebar {
+    width: 180px; background: var(--white); border-right: 1px solid var(--border);
+    padding: 20px 12px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px;
+  }
+  .sidebar-label { font-size: 10px; font-family: Arial, sans-serif; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; padding: 0 8px; margin-bottom: 4px; }
+  .tab-btn { display: flex; flex-direction: column; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius); cursor: pointer; border: 1.5px solid transparent; background: var(--tab-inactive-bg); transition: all 0.2s; text-align: left; }
+  .tab-btn .tab-name { font-size: 13px; font-family: Arial, sans-serif; font-weight: 700; color: var(--tab-inactive-text); }
+  .tab-btn .tab-sub { font-size: 11px; font-family: Arial, sans-serif; color: var(--muted); margin-top: 2px; }
+  .tab-btn .tab-wc { font-size: 11px; font-family: Arial, sans-serif; color: var(--muted); margin-top: 4px; }
+  .tab-btn.active { background: var(--tab-active-bg); border-color: var(--tab-active-bg); }
+  .tab-btn.active .tab-name { color: white; }
+  .tab-btn.active .tab-sub { color: rgba(255,255,255,0.7); }
+  .tab-btn.active .tab-wc { color: rgba(255,255,255,0.8); }
+  .tab-btn:hover:not(.active) { background: #d1d5db; border-color: #9ca3af; }
+  .sidebar-submit { margin-top: auto; }
+  .btn-submit { width: 100%; padding: 11px; background: #dc2626; color: white; border: none; border-radius: var(--radius); font-size: 13px; font-family: Arial, sans-serif; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  .btn-submit:hover { background: #b91c1c; }
+
+  /* ── WRITING PANEL ── */
+  .writing-panel { flex: 1; display: flex; overflow: hidden; }
+  .task-pane { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+  .task-pane.active { display: flex; }
+  .task-content { flex: 1; display: flex; gap: 0; overflow: hidden; }
+
+  .prompt-panel { width: 42%; border-right: 1px solid var(--border); overflow-y: auto; padding: 24px; background: #fafafa; flex-shrink: 0; }
+  .prompt-panel .task-label { font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+  .prompt-panel .task-instruction { font-size: 13px; font-family: Arial, sans-serif; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+
+  .task1-image { width: 100%; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 16px; display: block; }
+
+  .prompt-box { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  .prompt-box .prompt-type { font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+  .prompt-box .prompt-text { font-size: 14px; font-family: Arial, sans-serif; color: var(--text); line-height: 1.7; }
+
+  .min-words-note { background: #fef9c3; border: 1px solid #fde047; border-radius: 6px; padding: 10px 14px; font-size: 12px; font-family: Arial, sans-serif; color: #713f12; }
+
+  .write-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 24px; gap: 12px; }
+  .write-panel .write-label { font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
+  .write-panel textarea {
+    flex: 1; border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px;
+    font-size: 15px; font-family: 'Georgia', serif; line-height: 1.8; color: var(--text);
+    resize: none; outline: none; transition: border-color 0.2s; background: white;
+  }
+  .write-panel textarea:focus { border-color: var(--accent); }
+
+  .wordcount-bar { display: flex; align-items: center; gap: 12px; }
+  .wordcount-text { font-size: 13px; font-family: Arial, sans-serif; font-weight: 600; color: var(--muted); min-width: 120px; transition: color 0.3s; }
+  .wordcount-text.met { color: var(--success); }
+  .wordcount-text.close { color: var(--warning); }
+  .wc-progress-wrap { flex: 1; height: 6px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+  .wc-progress-fill { height: 100%; border-radius: 99px; background: var(--muted); transition: width 0.3s, background 0.3s; width: 0%; }
+  .wc-progress-fill.close { background: var(--warning); }
+  .wc-progress-fill.met { background: var(--success); }
+  .wc-badge { font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #e5e7eb; color: var(--muted); transition: all 0.3s; }
+  .wc-badge.met { background: #dcfce7; color: var(--success); }
+
+  /* ── MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; align-items: center; justify-content: center; }
+  .modal-overlay.visible { display: flex; }
+  .modal-box { background: white; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); padding: 32px; max-width: 420px; width: 90%; text-align: center; }
+  .modal-box .modal-icon { font-size: 36px; margin-bottom: 12px; }
+  .modal-box h2 { font-size: 20px; color: var(--text); margin-bottom: 10px; }
+  .modal-box p { font-size: 14px; font-family: Arial, sans-serif; color: var(--muted); line-height: 1.6; margin-bottom: 24px; }
+  .modal-box .modal-wc-summary { background: var(--bg); border-radius: var(--radius); padding: 14px; margin-bottom: 20px; text-align: left; font-family: Arial, sans-serif; font-size: 13px; color: var(--text); border: 1px solid var(--border); }
+  .modal-box .modal-wc-summary div { margin-bottom: 4px; }
+  .modal-actions { display: flex; gap: 12px; justify-content: center; }
+  .btn-cancel { padding: 10px 24px; border: 1.5px solid var(--border); border-radius: var(--radius); background: white; font-size: 14px; font-family: Arial, sans-serif; font-weight: 600; color: var(--text); cursor: pointer; transition: background 0.2s; }
+  .btn-cancel:hover { background: var(--bg); }
+  .btn-confirm-submit { padding: 10px 24px; border: none; border-radius: var(--radius); background: var(--danger); color: white; font-size: 14px; font-family: Arial, sans-serif; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  .btn-confirm-submit:hover { background: #b91c1c; }
+
+  /* ── SUMMARY SCREEN ── */
+  #screen-summary { background: var(--bg); min-height: 100vh; padding: 40px 24px; }
+  .summary-wrap { max-width: 860px; margin: 0 auto; }
+  .summary-header { background: var(--primary); color: white; border-radius: 12px 12px 0 0; padding: 28px 32px; display: flex; justify-content: space-between; align-items: flex-start; }
+  .summary-header h1 { font-size: 22px; margin-bottom: 4px; }
+  .summary-header .meta { font-size: 13px; font-family: Arial, sans-serif; opacity: 0.75; line-height: 1.6; }
+  .summary-header .download-btn { background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.4); color: white; border-radius: var(--radius); padding: 8px 18px; font-size: 13px; font-family: Arial, sans-serif; font-weight: 700; cursor: pointer; transition: background 0.2s; white-space: nowrap; flex-shrink: 0; }
+  .summary-header .download-btn:hover { background: rgba(255,255,255,0.28); }
+  .summary-body { background: white; border-radius: 0 0 12px 12px; border: 1px solid var(--border); border-top: none; overflow: hidden; }
+  .summary-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); }
+  .stat-box { padding: 16px 20px; border-right: 1px solid var(--border); text-align: center; }
+  .stat-box:last-child { border-right: none; }
+  .stat-box .s-label { font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
+  .stat-box .s-value { font-size: 18px; font-family: Arial, sans-serif; font-weight: 700; color: var(--primary); }
+  .summary-task { padding: 28px 32px; border-bottom: 1px solid var(--border); }
+  .summary-task:last-child { border-bottom: none; }
+  .summary-task .task-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .summary-task .task-title { font-size: 16px; font-weight: 700; color: var(--primary); }
+  .summary-task .task-wc-badge { font-size: 12px; font-family: Arial, sans-serif; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+  .met-badge { background: #dcfce7; color: var(--success); }
+  .unmet-badge { background: #fee2e2; color: var(--danger); }
+  .summary-task .prompt-summary { background: var(--bg); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; font-family: Arial, sans-serif; color: var(--text); line-height: 1.6; }
+  .summary-task .response-label { font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+  .summary-task .response-text { font-size: 14px; font-family: 'Georgia', serif; line-height: 1.9; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+  .empty-response { font-size: 13px; font-family: Arial, sans-serif; color: var(--muted); font-style: italic; }
+
+  @media print { body { background: white; } }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="screen-loading" class="screen active">
+  <div class="spinner"></div>
+  <div class="loading-text">Loading exam...</div>
+</div>
+
+<!-- ERROR -->
+<div id="screen-error" class="screen">
+  <div class="error-card">
+    <h2>Unable to load exam</h2>
+    <p>The questions file could not be loaded. Please contact your examiner or refresh the page.<br><br><span id="error-detail" style="font-size:11px;color:#9ca3af;"></span></p>
+  </div>
+</div>
+
+<!-- START SCREEN -->
+<div id="screen-start" class="screen">
+  <div class="start-card">
+    <div class="logo">IELTS Academic Writing</div>
+    <h1>Writing Examination</h1>
+    <p class="subtitle">Academic Module &mdash; Timed Simulation</p>
+    <div class="info-grid">
+      <div class="info-box"><div class="label">Total Time</div><div class="value">60 Minutes</div></div>
+      <div class="info-box"><div class="label">Tasks</div><div class="value">2 Tasks</div></div>
+      <div class="info-box"><div class="label">Task 1 Minimum</div><div class="value">150 Words</div></div>
+      <div class="info-box"><div class="label">Task 2 Minimum</div><div class="value">250 Words</div></div>
+    </div>
+    <div class="instructions">
+      <p>&#8226; The 60-minute timer starts the moment you click Begin.</p>
+      <p>&#8226; You may switch between Task 1 and Task 2 at any time.</p>
+      <p>&#8226; Spend approximately 20 minutes on Task 1 and 40 minutes on Task 2.</p>
+      <p>&#8226; Spell checking and grammar assistance are disabled.</p>
+      <p>&#8226; When you finish, download your results file and submit it to your examiner.</p>
+    </div>
+    <div class="name-field">
+      <label for="candidate-name">Candidate Full Name</label>
+      <input type="text" id="candidate-name" placeholder="Enter your full name"
+             spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
+    </div>
+    <button class="btn-start" onclick="startExam()">Begin Examination</button>
+  </div>
+</div>
+
+<!-- EXAM SCREEN -->
+<div id="screen-exam" class="screen">
+  <div class="exam-header">
+    <div>
+      <div class="exam-title">IELTS Academic Writing Examination</div>
+      <div class="candidate-name" id="header-name"></div>
+    </div>
+    <div class="timer-block">
+      <span>&#9201;</span>
+      <span id="timer-display">60:00</span>
+    </div>
+  </div>
+  <div class="exam-body">
+    <div class="tabs-sidebar">
+      <div class="sidebar-label">Tasks</div>
+      <button class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)">
+        <span class="tab-name">Task 1</span>
+        <span class="tab-sub">Graph / Chart</span>
+        <span class="tab-wc" id="sidebar-wc-1">0 / 150 words</span>
+      </button>
+      <button class="tab-btn" id="tab-btn-2" onclick="switchTab(2)">
+        <span class="tab-name">Task 2</span>
+        <span class="tab-sub">Essay</span>
+        <span class="tab-wc" id="sidebar-wc-2">0 / 250 words</span>
+      </button>
+      <div class="sidebar-submit">
+        <button class="btn-submit" onclick="openSubmitModal()">Submit Exam</button>
+      </div>
+    </div>
+    <div class="writing-panel">
+      <!-- TASK 1 -->
+      <div class="task-pane active" id="pane-1">
+        <div class="task-content">
+          <div class="prompt-panel">
+            <div class="task-label">Task 1 &mdash; Academic Writing</div>
+            <p class="task-instruction">You should spend about <strong>20 minutes</strong> on this task.</p>
+            <img id="t1-image" class="task1-image" src="" alt="Task 1 chart" style="display:none;">
+            <div class="prompt-box">
+              <div class="prompt-type" id="t1-type"></div>
+              <div class="prompt-text" id="t1-prompt"></div>
+            </div>
+            <div class="min-words-note">Write at least <strong>150 words</strong>. Begin your response immediately.</div>
+          </div>
+          <div class="write-panel">
+            <div class="write-label">Your Response &mdash; Task 1</div>
+            <textarea id="textarea-1"
+              spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+              data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"
+              placeholder="Begin writing your response here..."
+              oninput="updateWordCount(1)"></textarea>
+            <div class="wordcount-bar">
+              <span class="wordcount-text" id="wc-text-1">0 words</span>
+              <div class="wc-progress-wrap"><div class="wc-progress-fill" id="wc-fill-1"></div></div>
+              <span class="wc-badge" id="wc-badge-1">Min: 150</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- TASK 2 -->
+      <div class="task-pane" id="pane-2">
+        <div class="task-content">
+          <div class="prompt-panel">
+            <div class="task-label">Task 2 &mdash; Academic Writing</div>
+            <p class="task-instruction">You should spend about <strong>40 minutes</strong> on this task.</p>
+            <div class="prompt-box">
+              <div class="prompt-type" id="t2-type"></div>
+              <div class="prompt-text" id="t2-prompt"></div>
+            </div>
+            <div class="min-words-note">Write at least <strong>250 words</strong>. Use your own ideas, knowledge and experience and support your arguments with examples.</div>
+          </div>
+          <div class="write-panel">
+            <div class="write-label">Your Response &mdash; Task 2</div>
+            <textarea id="textarea-2"
+              spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+              data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"
+              placeholder="Begin writing your response here..."
+              oninput="updateWordCount(2)"></textarea>
+            <div class="wordcount-bar">
+              <span class="wordcount-text" id="wc-text-2">0 words</span>
+              <div class="wc-progress-wrap"><div class="wc-progress-fill" id="wc-fill-2"></div></div>
+              <span class="wc-badge" id="wc-badge-2">Min: 250</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUBMIT MODAL -->
+<div class="modal-overlay" id="submit-modal">
+  <div class="modal-box">
+    <div class="modal-icon">&#9888;&#65039;</div>
+    <h2>Submit Examination?</h2>
+    <p>You will <strong>not</strong> be able to edit your responses after submission.</p>
+    <div class="modal-wc-summary" id="modal-wc-summary"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeSubmitModal()">Continue Writing</button>
+      <button class="btn-confirm-submit" onclick="submitExam()">Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUMMARY SCREEN -->
+<div id="screen-summary" class="screen">
+  <div class="summary-wrap">
+    <div class="summary-header">
+      <div>
+        <h1>IELTS Academic Writing &mdash; Completed</h1>
+        <div class="meta" id="summary-meta"></div>
+      </div>
+      <button class="download-btn" onclick="downloadHTML()">&#11015; Download Results (.html)</button>
+    </div>
+    <div class="summary-body">
+      <div class="summary-stats">
+        <div class="stat-box"><div class="s-label">Candidate</div><div class="s-value" id="sum-name" style="font-size:14px;">—</div></div>
+        <div class="stat-box"><div class="s-label">Time Used</div><div class="s-value" id="sum-time">—</div></div>
+        <div class="stat-box"><div class="s-label">Task 1 Words</div><div class="s-value" id="sum-wc1">—</div></div>
+        <div class="stat-box"><div class="s-label">Task 2 Words</div><div class="s-value" id="sum-wc2">—</div></div>
+      </div>
+      <div class="summary-task" id="sum-task1"></div>
+      <div class="summary-task" id="sum-task2"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── STATE ── */
+let questions = null;
+let timerInterval = null;
+let secondsRemaining = 60 * 60;
+let examStartTime = null;
+let candidateName = '';
+let t1ImageDataURL = '';
+
+/* ── LOAD QUESTIONS ── */
+(async function loadQuestions() {
+  try {
+    const resp = await fetch('questions.json?v=' + Date.now());
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    questions = await resp.json();
+    // pre-load image if present
+    if (questions.task1.image) {
+      t1ImageDataURL = questions.task1.image;
+    }
+    showScreen('start');
+  } catch(e) {
+    document.getElementById('error-detail').textContent = e.message;
+    showScreen('error');
+  }
+})();
+
+/* ── SCREEN HELPER ── */
+function showScreen(name) {
+  ['loading','error','start','exam','summary'].forEach(s => {
+    const el = document.getElementById('screen-' + s);
+    el.classList.toggle('active', s === name);
+  });
+}
+
+/* ── UTILITIES ── */
+function countWords(t) { const s = t.trim(); return s ? s.split(/\s+/).length : 0; }
+function fmtTime(s) { return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
+function escHTML(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+          .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+/* ── START ── */
+function startExam() {
+  candidateName = document.getElementById('candidate-name').value.trim() || 'Candidate';
+  document.getElementById('header-name').textContent = candidateName;
+
+  // Task 1
+  document.getElementById('t1-type').textContent = questions.task1.type || 'Chart / Graph';
+  document.getElementById('t1-prompt').innerHTML = questions.task1.prompt.replace(/\n/g,'<br>');
+  const img = document.getElementById('t1-image');
+  if (t1ImageDataURL) {
+    img.src = t1ImageDataURL;
+    img.style.display = 'block';
+  } else {
+    img.style.display = 'none';
+  }
+
+  // Task 2
+  document.getElementById('t2-type').textContent = questions.task2.type || 'Essay';
+  document.getElementById('t2-prompt').innerHTML = questions.task2.prompt.replace(/\n/g,'<br>');
+
+  showScreen('exam');
+  examStartTime = new Date();
+  startTimer();
+  document.getElementById('textarea-1').focus();
+}
+
+/* ── TIMER ── */
+function startTimer() {
+  const disp = document.getElementById('timer-display');
+  timerInterval = setInterval(() => {
+    secondsRemaining--;
+    disp.textContent = fmtTime(secondsRemaining);
+    if (secondsRemaining <= 600 && secondsRemaining > 120) disp.className = 'warning';
+    else if (secondsRemaining <= 120) disp.className = 'danger';
+    if (secondsRemaining <= 0) { clearInterval(timerInterval); disp.textContent = '00:00'; finalize(); }
+  }, 1000);
+}
+
+/* ── TABS ── */
+function switchTab(n) {
+  [1,2].forEach(i => {
+    document.getElementById('tab-btn-'+i).classList.toggle('active', i===n);
+    document.getElementById('pane-'+i).classList.toggle('active', i===n);
+  });
+  document.getElementById('textarea-'+n).focus();
+}
+
+/* ── WORD COUNT ── */
+function updateWordCount(n) {
+  const min = n===1 ? 150 : 250;
+  const wc = countWords(document.getElementById('textarea-'+n).value);
+  const pct = Math.min((wc/min)*100, 100);
+  const txt = document.getElementById('wc-text-'+n);
+  const fill = document.getElementById('wc-fill-'+n);
+  const badge = document.getElementById('wc-badge-'+n);
+  const sw = document.getElementById('sidebar-wc-'+n);
+  txt.textContent = wc + ' word' + (wc!==1?'s':'');
+  fill.style.width = pct + '%';
+  sw.textContent = wc + ' / ' + min + ' words';
+  const met = wc >= min, close = wc >= min*0.85;
+  txt.className = 'wordcount-text' + (met?' met':close?' close':'');
+  fill.className = 'wc-progress-fill' + (met?' met':close?' close':'');
+  badge.className = 'wc-badge' + (met?' met':'');
+  badge.textContent = met ? 'Min reached' : 'Min: '+min;
+}
+
+/* ── SUBMIT MODAL ── */
+function openSubmitModal() {
+  const wc1 = countWords(document.getElementById('textarea-1').value);
+  const wc2 = countWords(document.getElementById('textarea-2').value);
+  const s = (wc, min) => wc >= min
+    ? `<span style="color:#16a34a;font-weight:700;">&#10003; ${wc} words (minimum met)</span>`
+    : `<span style="color:#dc2626;font-weight:700;">&#9888; ${wc} words (below ${min} minimum)</span>`;
+  document.getElementById('modal-wc-summary').innerHTML =
+    `<div><strong>Task 1:</strong> ${s(wc1,150)}</div><div style="margin-top:6px"><strong>Task 2:</strong> ${s(wc2,250)}</div>`;
+  document.getElementById('submit-modal').classList.add('visible');
+}
+function closeSubmitModal() { document.getElementById('submit-modal').classList.remove('visible'); }
+function submitExam() { closeSubmitModal(); clearInterval(timerInterval); finalize(); }
+
+/* ── FINALIZE ── */
+function finalize() {
+  const totalSecs = 3600 - secondsRemaining;
+  const timeUsed = Math.floor(totalSecs/60) + 'm ' + String(totalSecs%60).padStart(2,'0') + 's';
+  const t1 = document.getElementById('textarea-1').value;
+  const t2 = document.getElementById('textarea-2').value;
+  const wc1 = countWords(t1), wc2 = countWords(t2);
+  const now = new Date().toLocaleString('en-GB',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+  document.getElementById('sum-name').textContent = candidateName;
+  document.getElementById('sum-time').textContent = timeUsed;
+  document.getElementById('sum-wc1').textContent = wc1;
+  document.getElementById('sum-wc2').textContent = wc2;
+  document.getElementById('summary-meta').innerHTML = `Submitted: ${now}<br>Read-only view — download to submit to your examiner`;
+
+  const taskBlock = (num, type, prompt, text, wc, min) => {
+    const met = wc >= min;
+    const badge = `<span class="task-wc-badge ${met?'met-badge':'unmet-badge'}">${wc} words — ${met?'Min. met':'Below minimum'}</span>`;
+    const resp = text.trim()
+      ? `<div class="response-label">Response</div><div class="response-text">${escHTML(text)}</div>`
+      : `<div class="response-label">Response</div><div class="empty-response">No response written.</div>`;
+    return `<div class="task-header"><div class="task-title">Task ${num} — ${escHTML(type)}</div>${badge}</div>
+            <div class="prompt-summary">${escHTML(prompt).replace(/\n/g,'<br>')}</div>${resp}`;
+  };
+
+  document.getElementById('sum-task1').innerHTML = taskBlock(1, questions.task1.type, questions.task1.prompt, t1, wc1, 150);
+  document.getElementById('sum-task2').innerHTML = taskBlock(2, questions.task2.type, questions.task2.prompt, t2, wc2, 250);
+
+  showScreen('summary');
+  window.scrollTo(0,0);
+
+  // store for download
+  window._examData = { candidateName, timeUsed, now, wc1, wc2, t1, t2 };
+}
+
+/* ── HTML DOWNLOAD ── */
+function downloadHTML() {
+  const d = window._examData;
+  if (!d) return;
+  const wc1met = d.wc1 >= 150, wc2met = d.wc2 >= 250;
+
+  // Build the image block for the downloaded file
+  const imgBlock = t1ImageDataURL
+    ? `<img src="${t1ImageDataURL}" style="max-width:100%;border-radius:8px;border:1px solid #d0d5dd;margin-bottom:16px;display:block;" alt="Task 1 chart">`
+    : '';
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IELTS Results — ${escHTML(d.candidateName)}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:#f4f6f8;color:#1a1a2e;padding:32px 16px}
+  .wrap{max-width:820px;margin:0 auto}
+  .hdr{background:#1a3c6e;color:white;border-radius:12px 12px 0 0;padding:24px 28px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
+  .hdr h1{font-size:20px;margin-bottom:4px}
+  .hdr .meta{font-size:12px;opacity:.75;line-height:1.6}
+  .print-btn{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.4);color:white;border-radius:8px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer}
+  .print-btn:hover{background:rgba(255,255,255,.26)}
+  .body{background:white;border-radius:0 0 12px 12px;border:1px solid #d0d5dd;border-top:none}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #d0d5dd}
+  .stat{padding:14px 18px;border-right:1px solid #d0d5dd;text-align:center}
+  .stat:last-child{border-right:none}
+  .stat .sl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#6b7280;margin-bottom:3px}
+  .stat .sv{font-size:17px;font-weight:700;color:#1a3c6e}
+  .task{padding:24px 28px;border-bottom:1px solid #d0d5dd}
+  .task:last-child{border-bottom:none}
+  .task-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+  .task-title{font-size:15px;font-weight:700;color:#1a3c6e}
+  .wc-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}
+  .met{background:#dcfce7;color:#16a34a}
+  .unmet{background:#fee2e2;color:#dc2626}
+  .prompt-box{background:#f4f6f8;border-left:3px solid #2563eb;border-radius:0 6px 6px 0;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#1a1a2e;line-height:1.6}
+  .rlabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#6b7280;margin-bottom:6px}
+  .rtext{font-size:13px;font-family:Georgia,serif;line-height:1.9;color:#1a1a2e;white-space:pre-wrap;word-break:break-word}
+  .empty{font-size:12px;color:#9ca3af;font-style:italic}
+
+  /* ── FEEDBACK SECTION (filled in by examiner) ── */
+  .feedback-section{margin-top:24px;border:2px solid #1a3c6e;border-radius:10px;overflow:hidden}
+  .fb-header{background:#1a3c6e;color:white;padding:12px 18px;font-size:13px;font-weight:700;letter-spacing:.5px}
+  .fb-body{padding:20px 18px;display:flex;flex-direction:column;gap:16px}
+  .fb-criterion{border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
+  .fb-crit-header{background:#f4f6f8;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+  .fb-crit-name{font-size:12px;font-weight:700;color:#1a3c6e}
+  .fb-band-pill{font-size:12px;font-weight:700;padding:2px 12px;border-radius:99px;background:#e5e7eb;color:#374151;min-width:60px;text-align:center}
+  .fb-comment{padding:10px 14px;font-size:12px;color:#374151;line-height:1.6;min-height:36px;background:white}
+  .fb-overall{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:14px 18px;display:flex;align-items:center;gap:16px}
+  .fb-overall-label{font-size:12px;font-weight:700;color:#1e40af}
+  .fb-overall-band{font-size:28px;font-weight:700;color:#1a3c6e;min-width:48px}
+  .fb-overall-comment{font-size:12px;color:#374151;line-height:1.6;flex:1}
+  .fb-empty-note{font-size:12px;color:#9ca3af;font-style:italic;padding:16px 0}
+  @media print{.print-btn{display:none!important}body{padding:0}
+    .wrap{max-width:100%}.hdr{border-radius:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div>
+      <h1>IELTS Academic Writing — Results</h1>
+      <div class="meta">Candidate: <strong>${escHTML(d.candidateName)}</strong><br>Submitted: ${escHTML(d.now)}</div>
+    </div>
+    <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+  </div>
+  <div class="body">
+    <div class="stats">
+      <div class="stat"><div class="sl">Candidate</div><div class="sv" style="font-size:13px">${escHTML(d.candidateName)}</div></div>
+      <div class="stat"><div class="sl">Time Used</div><div class="sv">${escHTML(d.timeUsed)}</div></div>
+      <div class="stat"><div class="sl">Task 1 Words</div><div class="sv">${d.wc1}</div></div>
+      <div class="stat"><div class="sl">Task 2 Words</div><div class="sv">${d.wc2}</div></div>
+    </div>
+
+    <!-- TASK 1 -->
+    <div class="task">
+      <div class="task-hdr">
+        <div class="task-title">Task 1 — ${escHTML(questions.task1.type||'Chart')}</div>
+        <span class="wc-badge ${wc1met?'met':'unmet'}">${d.wc1} words — ${wc1met?'Min. met':'Below minimum'}</span>
+      </div>
+      ${imgBlock}
+      <div class="prompt-box">${escHTML(questions.task1.prompt).replace(/\n/g,'<br>')}</div>
+      <div class="rlabel">Candidate Response</div>
+      ${d.t1.trim() ? `<div class="rtext">${escHTML(d.t1)}</div>` : '<div class="empty">No response written.</div>'}
+
+      <!-- FEEDBACK: TASK 1 — filled in by examiner -->
+      <div class="feedback-section" id="fb-task1">
+        <div class="fb-header">Examiner Feedback — Task 1</div>
+        <div class="fb-body">
+          <div class="fb-criterion">
+            <div class="fb-crit-header">
+              <span class="fb-crit-name">Task Achievement</span>
+              <span class="fb-band-pill" id="fb1-ta-band">—</span>
+            </div>
+            <div class="fb-comment" id="fb1-ta-comment">Awaiting examiner feedback.</div>
+          </div>
+          <div class="fb-criterion">
+            <div class="fb-crit-header">
+              <span class="fb-crit-name">Coherence &amp; Cohesion</span>
+              <span class="fb-band-pill" id="fb1-cc-band">—</span>
+            </div>
+            <div class="fb-comment" id="fb1-cc-comment">Awaiting examiner feedback.</div>
+          </div>
+          <div class="fb-criterion">
+            <div class="fb-crit-header">
+              <span class="fb-crit-name">Lexical Resource</span>
+              <span class="fb-band-pill" id="fb1-lr-band">—</span>
+            </div>
+            <div class="fb-comment" id="fb1-lr-comment">Awaiting examiner feedback.</div>
+          </div>
+          <div class="fb-criterion">
+            <div class="fb-crit-header">
+              <span class="fb-crit-name">Grammatical Range &amp; Accuracy</span>
+              <span class="fb-band-pill" id="fb1-gr-band">—</span>
+            </div>
+            <div class="fb-comment" id="fb1-gr-comment">Awaiting examiner feedback.</div>
+          </div>
+          <div class="fb-overall">
+            <div>
+              <div class="fb-overall-label">Task 1 Band</div>
+              <div class="fb-overall-band" id="fb1-overall">—</div>
+            </div>
+            <div class="fb-overall-comment" id="fb1-overall-comment">Overall comment will appear here.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASK 2 -->
+    <div class="task">
+      <div class="task-hdr">
+        <div class="task-title">Task 2 — ${escHTML(questions.task2.type||'Essay')}</div>
+        <span class="wc-badge ${wc2met?'met':'unmet'}">${d.wc2} words — ${wc2met?'Min. met':'Below minimum'}</span>
+      </div>
+      <div class="prompt-box">${escHTML(questions.task2.prompt).replace(/\n/g,'<br>')}</div>
+      <div class="rlabel">Candidate Response</div>
+      ${d.t2.trim() ? `<div class="rtext">${escHTML(d.t2)}</div>` : '<div class="empty">No response written.</div>'}
+
+      <!-- FEEDBACK: TASK 2 — filled in by examiner -->
+      <div class="feedback-section" id="fb-task2">
+        <div class="fb-header">Examiner Feedback — Task 2</div>
+        <div class="fb-body">
+          <div class="fb-criterion">
+            <div class="fb-crit-header">
+              <span class="fb-crit-name">Task Response</span>
+              <span class="fb-band-pill" id="fb2-ta-band">—</span>
+            </div>
+            <div class="fb-comment" id="fb2-ta-comment">Awaiting examiner feedback.</div>
+          </div>
+          <div class="fb-criterion">
+            <div class="fb-crit-header">
+              <span class="fb-crit-name">Coherence &amp; Cohesion</span>
+              <span class="fb-band-pill" id="fb2-cc-band">—</span>
+            </div>
+            <div class="fb-comment" id="fb2-cc-comment">Awaiting examiner feedback.</div>
+          </div>
+          <div class="fb-criterion">
+            <div class="fb-crit-header">
+              <span class="fb-crit-name">Lexical Resource</span>
+              <span class="fb-band-pill" id="fb2-lr-band">—</span>
+            </div>
+            <div class="fb-comment" id="fb2-lr-comment">Awaiting examiner feedback.</div>
+          </div>
+          <div class="fb-criterion">
+            <div class="fb-crit-header">
+              <span class="fb-crit-name">Grammatical Range &amp; Accuracy</span>
+              <span class="fb-band-pill" id="fb2-gr-band">—</span>
+            </div>
+            <div class="fb-comment" id="fb2-gr-comment">Awaiting examiner feedback.</div>
+          </div>
+          <div class="fb-overall">
+            <div>
+              <div class="fb-overall-label">Task 2 Band</div>
+              <div class="fb-overall-band" id="fb2-overall">—</div>
+            </div>
+            <div class="fb-overall-comment" id="fb2-overall-comment">Overall comment will appear here.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+</div><!-- /wrap -->
+</body>
+</html>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const safeName = d.candidateName.replace(/[^a-z0-9]/gi,'_').toLowerCase();
+  a.download = 'IELTS_' + safeName + '_' + new Date().toISOString().slice(0,10) + '.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ── KEYBOARD ── */
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeSubmitModal(); });
+
+/* ── PREVENT ACCIDENTAL CLOSE ── */
+window.addEventListener('beforeunload', e => {
+  if (timerInterval !== null) { e.preventDefault(); e.returnValue=''; }
+});
+</script>
+</body>
+</html>

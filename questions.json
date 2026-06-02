@@ -1,0 +1,11 @@
+{
+  "task1": {
+    "type": "Bar Chart",
+    "prompt": "The bar chart below shows the average number of hours per week that people in a particular country spent on three leisure activities (television/streaming, exercise, and reading) in three different years: 2000, 2010, and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "image": ""
+  },
+  "task2": {
+    "type": "Opinion Essay",
+    "prompt": "Some people believe that universities should focus primarily on providing students with academic knowledge, while others argue that universities should also prepare students for the practical demands of working life.\n\nDiscuss both views and give your own opinion."
+  }
+}
