@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IELTS Admin — Question Manager</title>
+<title>IELTS Admin Panel</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -18,35 +18,27 @@
     --accent: #2563eb;
     --success: #16a34a;
     --danger: #dc2626;
+    --warning: #d97706;
     --radius: 8px;
   }
 
   body { font-family: Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
   /* ── LOCK SCREEN ── */
-  #lock-screen {
-    display: flex; align-items: center; justify-content: center;
-    min-height: 100vh; padding: 24px;
-  }
+  #lock-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
   .lock-card {
     background: var(--white); border-radius: 12px;
     box-shadow: 0 4px 24px rgba(0,0,0,0.12);
     padding: 48px 40px; max-width: 400px; width: 100%; text-align: center;
   }
-  .lock-card .lock-icon { font-size: 40px; margin-bottom: 16px; }
+  .lock-icon { font-size: 40px; margin-bottom: 16px; }
   .lock-card h1 { font-size: 22px; color: var(--primary); margin-bottom: 6px; }
   .lock-card p { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
   .lock-field { margin-bottom: 20px; text-align: left; }
   .lock-field label { display: block; font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
-  .lock-field input {
-    width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
-    border-radius: var(--radius); font-size: 15px; outline: none; transition: border-color .2s;
-  }
+  .lock-field input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius); font-size: 15px; outline: none; transition: border-color .2s; }
   .lock-field input:focus { border-color: var(--accent); }
-  .btn-unlock {
-    width: 100%; padding: 13px; background: var(--primary); color: white; border: none;
-    border-radius: var(--radius); font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s;
-  }
+  .btn-unlock { width: 100%; padding: 13px; background: var(--primary); color: white; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s; }
   .btn-unlock:hover { background: var(--primary-h); }
   .lock-error { margin-top: 12px; font-size: 13px; color: var(--danger); display: none; }
 
@@ -54,27 +46,44 @@
   #admin-app { display: none; }
   #admin-app.visible { display: block; }
 
+  /* ── TOP BAR ── */
   .top-bar {
     background: var(--primary); color: white; height: 56px; padding: 0 28px;
     display: flex; align-items: center; justify-content: space-between;
-    position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    position: sticky; top: 0; z-index: 200; box-shadow: 0 2px 8px rgba(0,0,0,.2);
   }
   .top-bar h1 { font-size: 16px; font-weight: 700; letter-spacing: .5px; }
   .top-bar .view-link { font-size: 12px; color: rgba(255,255,255,.75); text-decoration: none; transition: color .2s; }
   .top-bar .view-link:hover { color: white; }
 
-  .admin-body { max-width: 900px; margin: 0 auto; padding: 32px 20px; display: flex; flex-direction: column; gap: 28px; }
+  /* ── TAB NAV ── */
+  .tab-nav {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    display: flex; gap: 0; padding: 0 28px; position: sticky; top: 56px; z-index: 100;
+  }
+  .tab-nav-btn {
+    padding: 14px 20px; font-size: 13px; font-weight: 700; color: var(--muted);
+    border: none; background: none; cursor: pointer; border-bottom: 3px solid transparent;
+    transition: color .2s, border-color .2s; white-space: nowrap;
+  }
+  .tab-nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-nav-btn:hover:not(.active) { color: var(--text); }
 
-  /* ── SETTINGS PANEL (GitHub) ── */
-  .panel { background: var(--white); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+  /* ── TAB PANELS ── */
+  .tab-panel { display: none; max-width: 960px; margin: 0 auto; padding: 32px 20px 60px; }
+  .tab-panel.active { display: block; }
+
+  /* ── PANELS / CARDS ── */
+  .panel { background: var(--white); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
   .panel-header {
     padding: 16px 24px; background: #f9fafb; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
   .panel-header h2 { font-size: 15px; font-weight: 700; color: var(--primary); }
-  .panel-header .panel-badge { font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: #dbeafe; color: #1d4ed8; }
+  .panel-badge { font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: #dbeafe; color: #1d4ed8; white-space: nowrap; }
   .panel-body { padding: 24px; }
 
+  /* ── FORMS ── */
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
   .form-row.single { grid-template-columns: 1fr; }
   .form-group { display: flex; flex-direction: column; gap: 6px; }
@@ -82,18 +91,26 @@
   .form-group .hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
   .form-group input, .form-group textarea, .form-group select {
     padding: 9px 12px; border: 1.5px solid var(--border); border-radius: var(--radius);
-    font-size: 13px; color: var(--text); outline: none; transition: border-color .2s;
-    font-family: Arial, sans-serif;
+    font-size: 13px; color: var(--text); outline: none; transition: border-color .2s; font-family: Arial, sans-serif;
   }
   .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent); }
-  .form-group input[type="password"] { font-family: Arial, sans-serif; letter-spacing: 2px; }
+  .form-group input[type="password"] { letter-spacing: 2px; }
   .form-group textarea { resize: vertical; line-height: 1.6; min-height: 110px; }
 
-  .save-settings-btn {
-    padding: 9px 22px; background: var(--accent); color: white; border: none;
-    border-radius: var(--radius); font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s;
-  }
-  .save-settings-btn:hover { background: #1d4ed8; }
+  /* ── BUTTONS ── */
+  .btn { padding: 9px 22px; border: none; border-radius: var(--radius); font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s; font-family: Arial, sans-serif; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-h); }
+  .btn-accent { background: var(--accent); color: white; }
+  .btn-accent:hover { background: #1d4ed8; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #15803d; }
+  .btn-success:disabled { background: #9ca3af; cursor: not-allowed; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-ghost { background: white; color: var(--text); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { background: var(--bg); }
+  .btn-sm { padding: 5px 14px; font-size: 12px; }
 
   /* ── IMAGE UPLOAD ── */
   .image-upload-zone {
@@ -111,25 +128,79 @@
   .image-preview .img-meta { font-size: 11px; color: var(--muted); margin-top: 6px; }
   .btn-remove-img { margin-top: 8px; padding: 4px 12px; background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
-  /* ── PUBLISH BUTTON ── */
+  /* ── EXAM LIST (Exams tab) ── */
+  .exam-row {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 18px; display: flex; align-items: center; gap: 14px;
+    background: white; margin-bottom: 10px;
+  }
+  .exam-row .er-title { font-size: 14px; font-weight: 700; color: var(--text); flex: 1; }
+  .badge-live { font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: #dcfce7; color: var(--success); }
+  .badge-hidden { font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: #f3f4f6; color: var(--muted); }
+  .er-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+  /* ── EXAM FORM (add/edit) ── */
+  #exam-form-wrap {
+    background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 12px;
+    padding: 24px; margin-bottom: 24px; display: none;
+  }
+  #exam-form-wrap.visible { display: block; }
+  .exam-form-title { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 20px; }
+  .form-section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 16px 0 10px; }
+
+  /* ── PUBLISH BAR ── */
   .publish-bar {
     display: flex; align-items: center; gap: 16px; padding: 20px 24px;
     background: #f0fdf4; border: 1px solid #86efac; border-radius: 12px;
   }
-  .btn-publish {
-    padding: 12px 32px; background: var(--success); color: white; border: none;
-    border-radius: var(--radius); font-size: 15px; font-weight: 700; cursor: pointer;
-    transition: background .2s; white-space: nowrap;
-  }
-  .btn-publish:hover { background: #15803d; }
-  .btn-publish:disabled { background: #9ca3af; cursor: not-allowed; }
   .publish-status { font-size: 13px; color: var(--muted); flex: 1; }
-  .publish-status.ok { color: var(--success); font-weight: 600; }
+  .publish-status.ok  { color: var(--success); font-weight: 600; }
   .publish-status.err { color: var(--danger); font-weight: 600; }
   .publish-status.loading { color: var(--accent); }
 
+  /* ── RESULTS TABLE ── */
+  .results-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+  .results-count { font-size: 13px; color: var(--muted); }
+  .results-table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: #f9fafb; border-bottom: 2px solid var(--border);
+    padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; color: var(--muted); white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background .15s; }
+  tbody tr:hover { background: #f0f7ff; }
+  tbody tr.expanded { background: #eff6ff; }
+  tbody td { padding: 12px 14px; vertical-align: middle; }
+  .band-pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: #e5e7eb; color: #374151; min-width: 36px; text-align: center; }
+  .band-pill.high { background: #dcfce7; color: var(--success); }
+  .band-pill.mid  { background: #fef9c3; color: #92400e; }
+  .band-pill.low  { background: #fee2e2; color: var(--danger); }
+
+  /* ── EXPANDED ROW DETAIL ── */
+  .result-detail-row { display: none; }
+  .result-detail-row.visible { display: table-row; }
+  .result-detail-cell { padding: 0 !important; border-bottom: 2px solid var(--border) !important; }
+  .result-detail-inner { padding: 20px 24px; background: #f8faff; }
+  .detail-tasks { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .detail-task-title { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
+  .detail-crit { margin-bottom: 10px; }
+  .detail-crit-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .detail-crit-name { font-size: 12px; font-weight: 700; color: var(--text); }
+  .detail-crit-comment { font-size: 12px; color: var(--muted); line-height: 1.5; padding-left: 4px; }
+  .detail-overall { margin-top: 14px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; gap: 14px; }
+  .detail-overall-band { font-size: 26px; font-weight: 700; color: var(--primary); min-width: 44px; }
+  .detail-overall-comment { font-size: 12px; color: #374151; line-height: 1.5; flex: 1; }
+  .detail-response { margin-top: 14px; }
+  .detail-response-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
+  .detail-response-text { font-size: 12px; font-family: Georgia, serif; line-height: 1.8; color: var(--text); white-space: pre-wrap; word-break: break-word; max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; background: white; }
+
+  /* ── EMPTY / LOADING STATES ── */
+  .state-box { text-align: center; padding: 48px 24px; color: var(--muted); font-size: 14px; }
+  .state-box .state-icon { font-size: 36px; margin-bottom: 12px; }
+
   /* ── DIVIDER ── */
-  hr { border: none; border-top: 1px solid var(--border); }
+  hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
 
   /* ── TOAST ── */
   #toast {
@@ -150,7 +221,7 @@
   <div class="lock-card">
     <div class="lock-icon">&#128274;</div>
     <h1>Admin Panel</h1>
-    <p>IELTS Exam Question Manager<br>Enter the admin password to continue.</p>
+    <p>IELTS Exam Simulator<br>Enter the admin password to continue.</p>
     <div class="lock-field">
       <label>Password</label>
       <input type="password" id="pwd-input" placeholder="Enter password"
@@ -164,21 +235,145 @@
 <!-- ADMIN APP -->
 <div id="admin-app">
   <div class="top-bar">
-    <h1>&#128221; IELTS Admin — Question Manager</h1>
-    <a href="index.html" class="view-link">&#128065; View exam &rarr;</a>
+    <h1>&#128221; IELTS Admin Panel</h1>
+    <a href="index.html" class="view-link">&#128065; View student site &rarr;</a>
   </div>
 
-  <div class="admin-body">
+  <!-- TAB NAV -->
+  <div class="tab-nav">
+    <button class="tab-nav-btn active" onclick="switchTab('exams')">&#128196; Exams</button>
+    <button class="tab-nav-btn" onclick="switchTab('results')">&#128202; Results</button>
+    <button class="tab-nav-btn" onclick="switchTab('settings')">&#9881;&#65039; Settings</button>
+  </div>
 
-    <!-- GITHUB SETTINGS -->
+  <!-- ════ TAB: EXAMS ════ -->
+  <div class="tab-panel active" id="tab-exams">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="font-size:20px;font-weight:700;color:var(--primary);margin-bottom:4px;">Exam Library</div>
+        <div style="font-size:13px;color:var(--muted);">Add, edit, and show or hide practice exams available to students.</div>
+      </div>
+      <button class="btn btn-primary" onclick="openExamForm(null)">+ Add New Exam</button>
+    </div>
+
+    <!-- ADD / EDIT FORM -->
+    <div id="exam-form-wrap">
+      <div class="exam-form-title" id="exam-form-title">New Exam</div>
+      <input type="hidden" id="ef-editing-id">
+
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Exam Title</label>
+          <input type="text" id="ef-title" placeholder="e.g. Practice Exam 2" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="form-section-label">Task 1 — Chart / Graph</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Chart / Diagram Type</label>
+          <input type="text" id="ef-t1-type" placeholder="e.g. Bar Chart, Line Graph, Table" spellcheck="false">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Question Prompt</label>
+          <textarea id="ef-t1-prompt" rows="5" placeholder="Full Task 1 question text." spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Chart / Graph Image</label>
+          <div class="image-upload-zone" id="ef-upload-zone" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+            <input type="file" id="ef-image-input" accept="image/*" onchange="handleImageFile(this.files[0])">
+            <div class="upload-icon">&#128444;</div>
+            <div class="upload-text"><strong>Click to upload</strong> or drag &amp; drop<br>PNG, JPG, GIF, WebP — max ~500 KB recommended</div>
+          </div>
+          <div class="image-preview" id="ef-img-preview">
+            <img id="ef-img-preview-el" src="" alt="Preview">
+            <div class="img-meta" id="ef-img-meta"></div>
+            <button class="btn-remove-img" onclick="removeImage()">&#10005; Remove image</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section-label">Task 2 — Essay</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Essay Type</label>
+          <select id="ef-t2-type">
+            <option value="Opinion Essay">Opinion Essay</option>
+            <option value="Discussion Essay">Discussion Essay</option>
+            <option value="Problem &amp; Solution">Problem &amp; Solution</option>
+            <option value="Two-Part Question">Two-Part Question</option>
+            <option value="Agree / Disagree">Agree / Disagree</option>
+            <option value="Advantages &amp; Disadvantages">Advantages &amp; Disadvantages</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Question Prompt</label>
+          <textarea id="ef-t2-prompt" rows="6" placeholder="Full Task 2 essay question." spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button class="btn btn-primary" onclick="saveExamForm()">&#10003; Save Exam</button>
+        <button class="btn btn-ghost" onclick="closeExamForm()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- EXAM LIST -->
+    <div id="exam-list-admin">
+      <div class="state-box"><div class="state-icon">&#8987;</div>Loading exams&hellip;</div>
+    </div>
+
+    <!-- PUBLISH -->
+    <div class="publish-bar" style="margin-top:24px;">
+      <button class="btn btn-success" id="publish-btn" onclick="publishExams()">&#128640; Publish All Changes</button>
+      <div class="publish-status" id="publish-status">Make your changes above, then publish to make them live.</div>
+    </div>
+  </div>
+
+  <!-- ════ TAB: RESULTS ════ -->
+  <div class="tab-panel" id="tab-results">
+    <div style="margin-bottom:20px;">
+      <div style="font-size:20px;font-weight:700;color:var(--primary);margin-bottom:4px;">Student Results</div>
+      <div style="font-size:13px;color:var(--muted);">AI-generated band scores are submitted here automatically when students complete an exam.</div>
+    </div>
+
     <div class="panel">
       <div class="panel-header">
-        <h2>&#9881; GitHub Connection Settings</h2>
+        <h2>Submissions</h2>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span class="results-count" id="results-count"></span>
+          <button class="btn btn-ghost btn-sm" onclick="loadResults()">&#8635; Refresh</button>
+        </div>
+      </div>
+      <div class="panel-body" style="padding:0;">
+        <div id="results-container">
+          <div class="state-box"><div class="state-icon">&#128202;</div>Click Refresh to load results.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ TAB: SETTINGS ════ -->
+  <div class="tab-panel" id="tab-settings">
+    <div style="margin-bottom:20px;">
+      <div style="font-size:20px;font-weight:700;color:var(--primary);margin-bottom:4px;">GitHub Connection</div>
+      <div style="font-size:13px;color:var(--muted);">These settings let the admin panel publish exam changes to your GitHub repo, which triggers a Netlify rebuild.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>&#9881; GitHub Settings</h2>
         <span class="panel-badge">One-time setup</span>
       </div>
       <div class="panel-body">
         <p style="font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.6;">
-          These settings tell the admin panel where to publish your questions. Fill these in once after setting up GitHub. See <strong>SETUP.md</strong> for detailed instructions.
+          Fill these in once after setting up GitHub. See <strong>SETUP.md</strong> for instructions.
         </p>
         <div class="form-row">
           <div class="form-group">
@@ -197,85 +392,48 @@
             <span class="hint">Stored only in your browser (localStorage). Never shared.</span>
           </div>
         </div>
-        <button class="save-settings-btn" onclick="saveSettings()">Save Settings</button>
+        <button class="btn btn-accent" onclick="saveSettings()">Save Settings</button>
       </div>
     </div>
+  </div>
 
-    <!-- TASK 1 -->
-    <div class="panel">
-      <div class="panel-header">
-        <h2>Task 1 — Chart / Graph</h2>
-        <span class="panel-badge">Min. 150 words</span>
-      </div>
-      <div class="panel-body" style="display:flex;flex-direction:column;gap:16px;">
-        <div class="form-group">
-          <label>Chart / Diagram Type</label>
-          <input type="text" id="t1-type" placeholder="e.g. Bar Chart, Line Graph, Table, Process Diagram" spellcheck="false">
-        </div>
-        <div class="form-group">
-          <label>Question Prompt</label>
-          <textarea id="t1-prompt" rows="5" placeholder="Type the full Task 1 question here. Use a new line between paragraphs." spellcheck="false"></textarea>
-        </div>
-        <div class="form-group">
-          <label>Chart / Graph Image</label>
-          <div class="image-upload-zone" id="upload-zone" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
-            <input type="file" id="t1-image-input" accept="image/*" onchange="handleImageFile(this.files[0])">
-            <div class="upload-icon">&#128444;</div>
-            <div class="upload-text">
-              <strong>Click to upload</strong> or drag &amp; drop<br>
-              PNG, JPG, GIF, WebP — any size
-            </div>
-          </div>
-          <div class="image-preview" id="img-preview">
-            <img id="img-preview-el" src="" alt="Preview">
-            <div class="img-meta" id="img-meta"></div>
-            <button class="btn-remove-img" onclick="removeImage()">&#10005; Remove image</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TASK 2 -->
-    <div class="panel">
-      <div class="panel-header">
-        <h2>Task 2 — Essay</h2>
-        <span class="panel-badge">Min. 250 words</span>
-      </div>
-      <div class="panel-body" style="display:flex;flex-direction:column;gap:16px;">
-        <div class="form-group">
-          <label>Essay Type</label>
-          <select id="t2-type">
-            <option value="Opinion Essay">Opinion Essay</option>
-            <option value="Discussion Essay">Discussion Essay</option>
-            <option value="Problem &amp; Solution">Problem &amp; Solution</option>
-            <option value="Two-Part Question">Two-Part Question</option>
-            <option value="Agree / Disagree">Agree / Disagree</option>
-            <option value="Advantages &amp; Disadvantages">Advantages &amp; Disadvantages</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Question Prompt</label>
-          <textarea id="t2-prompt" rows="6" placeholder="Type the full Task 2 essay question here." spellcheck="false"></textarea>
-        </div>
-      </div>
-    </div>
-
-    <!-- PUBLISH -->
-    <div class="publish-bar">
-      <button class="btn-publish" id="publish-btn" onclick="publishQuestions()">&#128640; Publish to Live Exam</button>
-      <div class="publish-status" id="publish-status">Fill in the questions above and click Publish to update the live exam.</div>
-    </div>
-
-  </div><!-- /admin-body -->
 </div><!-- /admin-app -->
 
 <div id="toast"></div>
 
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, collection, getDocs, orderBy, query } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB8264FOwRa9DeOy9u9GQdj0-4jtzeEw8E",
+  authDomain: "ielts-writing-simultor.firebaseapp.com",
+  projectId: "ielts-writing-simultor",
+  storageBucket: "ielts-writing-simultor.firebasestorage.app",
+  messagingSenderId: "291775940821",
+  appId: "1:291775940821:web:f3ad981e9ed5967ee1ba5c"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+window._loadResultsFromFirestore = async function() {
+  const q = query(collection(db, 'results'), orderBy('submittedAt', 'desc'));
+  const snap = await getDocs(q);
+  return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+};
+</script>
+
 <script>
 /* ── CONFIG ── */
-const ADMIN_PASSWORD = 'ielts2024admin'; // Change this to your preferred password
+const ADMIN_PASSWORD = 'ielts2024admin';
 const SETTINGS_KEY   = 'ielts_admin_settings';
-const QUESTIONS_PATH = 'questions.json';
+const EXAMS_PATH     = 'exams.json';
+
+/* ── STATE ── */
+let allExams          = [];
+let currentImageDataURL = '';
 
 /* ── LOCK / UNLOCK ── */
 function unlock() {
@@ -284,12 +442,24 @@ function unlock() {
     document.getElementById('lock-screen').style.display = 'none';
     document.getElementById('admin-app').classList.add('visible');
     loadSettings();
-    loadCurrentQuestions();
+    loadExamsFromFile();
   } else {
     document.getElementById('lock-error').style.display = 'block';
     document.getElementById('pwd-input').value = '';
     document.getElementById('pwd-input').focus();
   }
+}
+
+/* ── TABS ── */
+function switchTab(name) {
+  ['exams','results','settings'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === name);
+  });
+  document.querySelectorAll('.tab-nav-btn').forEach((btn, i) => {
+    const names = ['exams','results','settings'];
+    btn.classList.toggle('active', names[i] === name);
+  });
+  if (name === 'results') loadResults();
 }
 
 /* ── SETTINGS (localStorage) ── */
@@ -301,9 +471,8 @@ function saveSettings() {
   };
   if (!s.user || !s.repo || !s.token) { showToast('Please fill in all three GitHub fields.', 'error'); return; }
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
-  showToast('Settings saved to your browser.', 'success');
+  showToast('GitHub settings saved.', 'success');
 }
-
 function loadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
@@ -312,89 +481,175 @@ function loadSettings() {
     if (s.token) document.getElementById('gh-token').value = s.token;
   } catch(e) {}
 }
-
 function getSettings() {
   try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch(e) { return {}; }
 }
 
-/* ── LOAD CURRENT QUESTIONS (pre-fill form) ── */
-async function loadCurrentQuestions() {
+/* ── LOAD EXAMS FROM exams.json ── */
+async function loadExamsFromFile() {
   try {
-    const r = await fetch('questions.json?v=' + Date.now());
-    if (!r.ok) return;
-    const q = await r.json();
-    if (q.task1) {
-      document.getElementById('t1-type').value   = q.task1.type   || '';
-      document.getElementById('t1-prompt').value = q.task1.prompt || '';
-      if (q.task1.image) { showImagePreview(q.task1.image, 'Current image loaded'); }
+    const r = await fetch('exams.json?v=' + Date.now());
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    allExams = await r.json();
+    renderExamList();
+  } catch(e) {
+    document.getElementById('exam-list-admin').innerHTML =
+      `<div class="state-box"><div class="state-icon">&#9888;</div>Could not load exams.json: ${escHTML(e.message)}</div>`;
+  }
+}
+
+/* ── RENDER EXAM LIST ── */
+function renderExamList() {
+  const el = document.getElementById('exam-list-admin');
+  if (allExams.length === 0) {
+    el.innerHTML = '<div class="state-box"><div class="state-icon">&#128196;</div>No exams yet. Click "Add New Exam" to create one.</div>';
+    return;
+  }
+  el.innerHTML = allExams.map((exam, idx) => `
+    <div class="exam-row" id="exam-row-${escHTML(exam.id)}">
+      <span class="er-title">${escHTML(exam.title)}</span>
+      <span class="${exam.visible ? 'badge-live' : 'badge-hidden'}">${exam.visible ? 'Live' : 'Hidden'}</span>
+      <div class="er-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openExamForm('${escHTML(exam.id)}')">&#9998; Edit</button>
+        <button class="btn btn-sm ${exam.visible ? 'btn-ghost' : 'btn-accent'}" onclick="toggleVisibility('${escHTML(exam.id)}')">
+          ${exam.visible ? '&#128065; Hide' : '&#128065; Show'}
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── TOGGLE VISIBILITY ── */
+function toggleVisibility(id) {
+  const exam = allExams.find(e => e.id === id);
+  if (!exam) return;
+  exam.visible = !exam.visible;
+  renderExamList();
+  document.getElementById('publish-status').textContent = 'Unsaved changes — click Publish to make them live.';
+  document.getElementById('publish-status').className = 'publish-status';
+}
+
+/* ── OPEN EXAM FORM ── */
+function openExamForm(id) {
+  const wrap = document.getElementById('exam-form-wrap');
+  wrap.classList.add('visible');
+  wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  if (id === null) {
+    // New exam
+    document.getElementById('exam-form-title').textContent = 'New Exam';
+    document.getElementById('ef-editing-id').value = '';
+    document.getElementById('ef-title').value = '';
+    document.getElementById('ef-t1-type').value = '';
+    document.getElementById('ef-t1-prompt').value = '';
+    document.getElementById('ef-t2-type').value = 'Opinion Essay';
+    document.getElementById('ef-t2-prompt').value = '';
+    removeImage();
+  } else {
+    // Edit existing
+    const exam = allExams.find(e => e.id === id);
+    if (!exam) return;
+    document.getElementById('exam-form-title').textContent = 'Edit: ' + exam.title;
+    document.getElementById('ef-editing-id').value = id;
+    document.getElementById('ef-title').value        = exam.title;
+    document.getElementById('ef-t1-type').value      = exam.task1.type || '';
+    document.getElementById('ef-t1-prompt').value    = exam.task1.prompt || '';
+    document.getElementById('ef-t2-prompt').value    = exam.task2.prompt || '';
+    const sel = document.getElementById('ef-t2-type');
+    const opt = Array.from(sel.options).find(o => o.value === exam.task2.type);
+    if (opt) sel.value = exam.task2.type;
+    if (exam.task1.image) showImagePreview(exam.task1.image, 'Current image loaded');
+    else removeImage();
+  }
+}
+
+function closeExamForm() {
+  document.getElementById('exam-form-wrap').classList.remove('visible');
+}
+
+/* ── SAVE EXAM FORM ── */
+function saveExamForm() {
+  const title    = document.getElementById('ef-title').value.trim();
+  const t1type   = document.getElementById('ef-t1-type').value.trim();
+  const t1prompt = document.getElementById('ef-t1-prompt').value.trim();
+  const t2type   = document.getElementById('ef-t2-type').value;
+  const t2prompt = document.getElementById('ef-t2-prompt').value.trim();
+  const editingId = document.getElementById('ef-editing-id').value;
+
+  if (!title)    { showToast('Please enter an exam title.', 'error'); return; }
+  if (!t1type)   { showToast('Please enter the Task 1 type.', 'error'); return; }
+  if (!t1prompt) { showToast('Please enter the Task 1 prompt.', 'error'); return; }
+  if (!t2prompt) { showToast('Please enter the Task 2 prompt.', 'error'); return; }
+
+  if (editingId) {
+    // Update existing
+    const exam = allExams.find(e => e.id === editingId);
+    if (exam) {
+      exam.title           = title;
+      exam.task1.type      = t1type;
+      exam.task1.prompt    = t1prompt;
+      exam.task1.image     = currentImageDataURL;
+      exam.task2.type      = t2type;
+      exam.task2.prompt    = t2prompt;
     }
-    if (q.task2) {
-      document.getElementById('t2-prompt').value = q.task2.prompt || '';
-      const sel = document.getElementById('t2-type');
-      const opt = Array.from(sel.options).find(o => o.value === q.task2.type);
-      if (opt) sel.value = q.task2.type;
-    }
-  } catch(e) {}
+  } else {
+    // Create new
+    const newId = 'exam-' + Date.now();
+    allExams.push({
+      id:      newId,
+      title,
+      visible: false,  // start hidden until teacher is ready
+      task1: { type: t1type, prompt: t1prompt, image: currentImageDataURL },
+      task2: { type: t2type, prompt: t2prompt }
+    });
+  }
+
+  renderExamList();
+  closeExamForm();
+  document.getElementById('publish-status').textContent = 'Unsaved changes — click Publish to make them live.';
+  document.getElementById('publish-status').className = 'publish-status';
+  showToast(editingId ? 'Exam updated. Remember to Publish.' : 'Exam added. Remember to Publish.', 'success');
 }
 
 /* ── IMAGE HANDLING ── */
-let currentImageDataURL = '';
-
 function handleImageFile(file) {
   if (!file) return;
   if (!file.type.startsWith('image/')) { showToast('Please upload an image file.', 'error'); return; }
   const reader = new FileReader();
   reader.onload = e => {
-    currentImageDataURL = e.target.result;
     const kb = Math.round(file.size / 1024);
-    showImagePreview(currentImageDataURL, `${file.name} (${kb} KB)`);
+    showImagePreview(e.target.result, `${file.name} (${kb} KB)`);
   };
   reader.readAsDataURL(file);
 }
-
 function handleDrop(e) {
   e.preventDefault();
   const file = e.dataTransfer.files[0];
   if (file) handleImageFile(file);
 }
-
 function showImagePreview(src, meta) {
   currentImageDataURL = src;
-  document.getElementById('img-preview-el').src = src;
-  document.getElementById('img-meta').textContent = meta || '';
-  document.getElementById('img-preview').style.display = 'block';
-  document.getElementById('upload-zone').style.display = 'none';
+  document.getElementById('ef-img-preview-el').src = src;
+  document.getElementById('ef-img-meta').textContent = meta || '';
+  document.getElementById('ef-img-preview').style.display = 'block';
+  document.getElementById('ef-upload-zone').style.display = 'none';
 }
-
 function removeImage() {
   currentImageDataURL = '';
-  document.getElementById('img-preview').style.display = 'none';
-  document.getElementById('upload-zone').style.display = 'block';
-  document.getElementById('t1-image-input').value = '';
+  document.getElementById('ef-img-preview').style.display = 'none';
+  document.getElementById('ef-upload-zone').style.display = 'block';
+  const fi = document.getElementById('ef-image-input');
+  if (fi) fi.value = '';
 }
 
-/* ── PUBLISH ── */
-async function publishQuestions() {
+/* ── PUBLISH EXAMS ── */
+async function publishExams() {
   const settings = getSettings();
   if (!settings.user || !settings.repo || !settings.token) {
-    showToast('Save GitHub settings first (at the top).', 'error'); return;
+    showToast('Save GitHub settings first (Settings tab).', 'error'); return;
   }
 
-  const t1type   = document.getElementById('t1-type').value.trim();
-  const t1prompt = document.getElementById('t1-prompt').value.trim();
-  const t2type   = document.getElementById('t2-type').value;
-  const t2prompt = document.getElementById('t2-prompt').value.trim();
-
-  if (!t1type || !t1prompt) { showToast('Please fill in the Task 1 type and prompt.', 'error'); return; }
-  if (!t2prompt)             { showToast('Please fill in the Task 2 prompt.', 'error'); return; }
-  if (!currentImageDataURL)  { showToast('Please upload a Task 1 image.', 'error'); return; }
-
-  const payload = {
-    task1: { type: t1type, prompt: t1prompt, image: currentImageDataURL },
-    task2: { type: t2type, prompt: t2prompt }
-  };
-
-  const btn = document.getElementById('publish-btn');
+  const btn    = document.getElementById('publish-btn');
   const status = document.getElementById('publish-status');
   btn.disabled = true;
   btn.textContent = 'Publishing...';
@@ -402,35 +657,24 @@ async function publishQuestions() {
   status.textContent = 'Connecting to GitHub...';
 
   try {
-    // 1. Get current file SHA (needed for update)
+    // 1. Get current SHA
     const shaResp = await fetch(
-      `https://api.github.com/repos/${settings.user}/${settings.repo}/contents/${QUESTIONS_PATH}`,
+      `https://api.github.com/repos/${settings.user}/${settings.repo}/contents/${EXAMS_PATH}`,
       { headers: { 'Authorization': 'token ' + settings.token, 'Accept': 'application/vnd.github.v3+json' } }
     );
-
     let sha = '';
-    if (shaResp.ok) {
-      const shaData = await shaResp.json();
-      sha = shaData.sha;
-    } else if (shaResp.status !== 404) {
-      throw new Error('GitHub API error: ' + shaResp.status);
-    }
+    if (shaResp.ok) { sha = (await shaResp.json()).sha; }
+    else if (shaResp.status !== 404) throw new Error('GitHub API error: ' + shaResp.status);
 
-    status.textContent = 'Uploading questions...';
+    status.textContent = 'Uploading exams...';
 
-    // 2. Encode content as base64
-    const jsonStr = JSON.stringify(payload, null, 2);
+    // 2. Encode
+    const jsonStr = JSON.stringify(allExams, null, 2);
     const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
 
-    // 3. PUT to GitHub
-    const body = {
-      message: 'Update exam questions via admin panel',
-      content: encoded,
-      ...(sha ? { sha } : {})
-    };
-
+    // 3. PUT
     const putResp = await fetch(
-      `https://api.github.com/repos/${settings.user}/${settings.repo}/contents/${QUESTIONS_PATH}`,
+      `https://api.github.com/repos/${settings.user}/${settings.repo}/contents/${EXAMS_PATH}`,
       {
         method: 'PUT',
         headers: {
@@ -438,19 +682,18 @@ async function publishQuestions() {
           'Accept': 'application/vnd.github.v3+json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(body)
+        body: JSON.stringify({ message: 'Update exams via admin panel', content: encoded, ...(sha ? { sha } : {}) })
       }
     );
 
     if (!putResp.ok) {
-      const errData = await putResp.json();
-      throw new Error(errData.message || 'GitHub PUT failed: ' + putResp.status);
+      const err = await putResp.json();
+      throw new Error(err.message || 'GitHub PUT failed: ' + putResp.status);
     }
 
     status.className = 'publish-status ok';
-    status.textContent = '&#10003; Published! Netlify will rebuild in ~10 seconds. Refresh the exam to confirm.';
-    showToast('Questions published successfully!', 'success');
-
+    status.textContent = '✓ Published! Netlify will rebuild in ~10 seconds.';
+    showToast('Exams published successfully!', 'success');
   } catch(e) {
     status.className = 'publish-status err';
     status.textContent = 'Error: ' + e.message;
@@ -458,10 +701,162 @@ async function publishQuestions() {
   }
 
   btn.disabled = false;
-  btn.textContent = '&#128640; Publish to Live Exam';
+  btn.textContent = '🚀 Publish All Changes';
 }
 
-/* ── TOAST ── */
+/* ── RESULTS ── */
+async function loadResults() {
+  const container = document.getElementById('results-container');
+  const countEl   = document.getElementById('results-count');
+  container.innerHTML = '<div class="state-box"><div style="width:32px;height:32px;border:4px solid #e5e7eb;border-top-color:#1a3c6e;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px;"></div>Loading results&hellip;</div>';
+  countEl.textContent = '';
+
+  if (typeof window._loadResultsFromFirestore !== 'function') {
+    container.innerHTML = '<div class="state-box">Firebase not yet initialised. Please wait a moment and try again.</div>';
+    return;
+  }
+
+  try {
+    const results = await window._loadResultsFromFirestore();
+    countEl.textContent = results.length + ' submission' + (results.length !== 1 ? 's' : '');
+
+    if (results.length === 0) {
+      container.innerHTML = '<div class="state-box"><div class="state-icon">&#128202;</div>No submissions yet.</div>';
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="results-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Exam</th>
+              <th>Submitted</th>
+              <th>Time Used</th>
+              <th>T1 Words</th>
+              <th>T2 Words</th>
+              <th>T1 Band</th>
+              <th>T2 Band</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>`;
+
+    const tbody = document.getElementById('results-tbody');
+    results.forEach((r, idx) => {
+      const fb       = r.feedback || {};
+      const t1band   = fb['fb1-overall'] || '—';
+      const t2band   = fb['fb2-overall'] || '—';
+      const dateStr  = r.submittedAt?.toDate
+        ? r.submittedAt.toDate().toLocaleString('en-GB', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})
+        : (r.submittedDate || '—');
+
+      const mainRow = document.createElement('tr');
+      mainRow.id = 'row-' + idx;
+      mainRow.onclick = () => toggleResultDetail(idx);
+      mainRow.innerHTML = `
+        <td><strong>${escHTML(r.candidateName || '—')}</strong></td>
+        <td>${escHTML(r.examTitle || r.examId || '—')}</td>
+        <td style="white-space:nowrap;font-size:12px;">${escHTML(dateStr)}</td>
+        <td>${escHTML(r.timeUsed || '—')}</td>
+        <td>${r.wc1 ?? '—'}</td>
+        <td>${r.wc2 ?? '—'}</td>
+        <td>${bandPill(t1band)}</td>
+        <td>${bandPill(t2band)}</td>`;
+      tbody.appendChild(mainRow);
+
+      const detailRow = document.createElement('tr');
+      detailRow.id = 'detail-' + idx;
+      detailRow.className = 'result-detail-row';
+      detailRow.innerHTML = `<td class="result-detail-cell" colspan="8">${buildDetailHTML(r)}</td>`;
+      tbody.appendChild(detailRow);
+    });
+  } catch(e) {
+    container.innerHTML = `<div class="state-box"><div class="state-icon">&#9888;</div>Failed to load results: ${escHTML(e.message)}</div>`;
+    showToast('Could not load results: ' + e.message, 'error');
+  }
+}
+
+function toggleResultDetail(idx) {
+  const detailRow = document.getElementById('detail-' + idx);
+  const mainRow   = document.getElementById('row-' + idx);
+  const isVisible = detailRow.classList.contains('visible');
+  detailRow.classList.toggle('visible', !isVisible);
+  mainRow.classList.toggle('expanded', !isVisible);
+}
+
+function buildDetailHTML(r) {
+  const fb = r.feedback || {};
+
+  function critHTML(prefix, name) {
+    return `
+      <div class="detail-crit">
+        <div class="detail-crit-header">
+          <span class="detail-crit-name">${name}</span>
+          ${bandPill(fb[prefix+'-band'] || '—')}
+        </div>
+        <div class="detail-crit-comment">${escHTML(fb[prefix+'-comment'] || 'No comment.')}</div>
+      </div>`;
+  }
+
+  function overallHTML(key, commentKey) {
+    return `
+      <div class="detail-overall">
+        <div class="detail-overall-band">${escHTML(fb[key] || '—')}</div>
+        <div class="detail-overall-comment">${escHTML(fb[commentKey] || '')}</div>
+      </div>`;
+  }
+
+  function responseHTML(text) {
+    if (!text || !text.trim()) return '<div style="font-size:12px;color:#9ca3af;font-style:italic">No response written.</div>';
+    return `<div class="detail-response"><div class="detail-response-label">Candidate Response</div><div class="detail-response-text">${escHTML(text)}</div></div>`;
+  }
+
+  return `
+    <div class="result-detail-inner">
+      <div class="detail-tasks">
+        <div>
+          <div class="detail-task-title">Task 1 — Feedback</div>
+          ${critHTML('fb1-ta','Task Achievement')}
+          ${critHTML('fb1-cc','Coherence &amp; Cohesion')}
+          ${critHTML('fb1-lr','Lexical Resource')}
+          ${critHTML('fb1-gr','Grammatical Range &amp; Accuracy')}
+          ${overallHTML('fb1-overall','fb1-overall-comment')}
+          ${responseHTML(r.task1Response)}
+        </div>
+        <div>
+          <div class="detail-task-title">Task 2 — Feedback</div>
+          ${critHTML('fb2-ta','Task Response')}
+          ${critHTML('fb2-cc','Coherence &amp; Cohesion')}
+          ${critHTML('fb2-lr','Lexical Resource')}
+          ${critHTML('fb2-gr','Grammatical Range &amp; Accuracy')}
+          ${overallHTML('fb2-overall','fb2-overall-comment')}
+          ${responseHTML(r.task2Response)}
+        </div>
+      </div>
+    </div>`;
+}
+
+function bandPill(val) {
+  const n = parseFloat(val);
+  let cls = '';
+  if (!isNaN(n)) {
+    if (n >= 7)        cls = 'high';
+    else if (n >= 5.5) cls = 'mid';
+    else               cls = 'low';
+  }
+  return `<span class="band-pill ${cls}">${escHTML(String(val))}</span>`;
+}
+
+/* ── UTILITIES ── */
+function escHTML(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+          .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
 function showToast(msg, type='') {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -469,7 +864,7 @@ function showToast(msg, type='') {
   setTimeout(() => { t.className = ''; }, 3500);
 }
 
-/* ── KEYBOARD ── */
+/* ── INIT ── */
 document.getElementById('pwd-input').focus();
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && document.getElementById('lock-screen').style.display !== 'none') unlock();

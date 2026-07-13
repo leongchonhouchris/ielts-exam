@@ -8,9 +8,17 @@
 [functions]
   node_bundler = "esbuild"
 
-# Cache-bust questions.json so updates appear immediately after publish
+# Cache-bust questions.json (legacy, kept for compatibility)
 [[headers]]
   for = "/questions.json"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    Pragma        = "no-cache"
+    Expires       = "0"
+
+# Cache-bust exams.json so updates appear immediately after publish
+[[headers]]
+  for = "/exams.json"
   [headers.values]
     Cache-Control = "no-cache, no-store, must-revalidate"
     Pragma        = "no-cache"

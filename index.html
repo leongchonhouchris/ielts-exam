@@ -34,31 +34,19 @@
 
   /* ── LOADING ── */
   #screen-loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    flex-direction: column;
-    gap: 16px;
-    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; flex-direction: column; gap: 16px; background: var(--bg);
   }
   .spinner {
-    width: 40px; height: 40px;
-    border: 4px solid #e5e7eb;
-    border-top-color: var(--primary);
-    border-radius: 50%;
+    width: 40px; height: 40px; border: 4px solid #e5e7eb;
+    border-top-color: var(--primary); border-radius: 50%;
     animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   .loading-text { font-family: Arial, sans-serif; font-size: 14px; color: var(--muted); }
 
   /* ── ERROR ── */
-  #screen-error {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-  }
+  #screen-error { display: none; align-items: center; justify-content: center; min-height: 100vh; }
   #screen-error.active { display: flex; }
   .error-card {
     background: white; border-radius: 12px; padding: 40px; max-width: 420px;
@@ -67,28 +55,58 @@
   .error-card h2 { color: var(--danger); font-size: 20px; margin-bottom: 10px; }
   .error-card p { font-family: Arial, sans-serif; font-size: 13px; color: var(--muted); line-height: 1.6; }
 
+  /* ── HOME SCREEN ── */
+  #screen-home { display: none; min-height: 100vh; padding: 48px 24px 80px; }
+  #screen-home.active { display: block; }
+  .home-wrap { max-width: 640px; margin: 0 auto; }
+  .home-logo { font-size: 12px; font-family: Arial, sans-serif; font-weight: 700; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .home-title { font-size: 28px; font-weight: 700; color: var(--primary); margin-bottom: 6px; line-height: 1.3; }
+  .home-sub { font-size: 14px; color: var(--muted); font-family: Arial, sans-serif; margin-bottom: 36px; }
+  .home-section-label {
+    font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 14px;
+  }
+  .exam-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 48px; }
+  .exam-card {
+    background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 18px 22px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    transition: border-color 0.2s, box-shadow 0.2s; font-family: Arial, sans-serif;
+  }
+  .exam-card:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(37,99,235,0.1); }
+  .exam-card .ec-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .exam-card .ec-arrow { font-size: 18px; color: var(--muted); }
+  .home-empty { font-family: Arial, sans-serif; font-size: 13px; color: var(--muted); font-style: italic; padding: 20px 0; }
+  .home-admin-link {
+    text-align: center; padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .home-admin-link a {
+    font-family: Arial, sans-serif; font-size: 12px; color: var(--muted);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .home-admin-link a:hover { color: var(--text); }
+
   /* ── START SCREEN ── */
   #screen-start { display: none; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
   #screen-start.active { display: flex; }
-
   .start-card {
     background: var(--white); border-radius: 12px;
     box-shadow: 0 4px 24px rgba(0,0,0,0.12);
     padding: 48px 40px; max-width: 560px; width: 100%; text-align: center;
   }
+  .start-back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-family: Arial, sans-serif; color: var(--muted); cursor: pointer; margin-bottom: 24px; text-decoration: none; background: none; border: none; padding: 0; }
+  .start-back:hover { color: var(--text); }
   .start-card .logo { font-size: 13px; font-family: Arial, sans-serif; font-weight: 700; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
-  .start-card h1 { font-size: 26px; font-weight: 700; color: var(--primary); margin-bottom: 6px; line-height: 1.3; }
+  .start-card h1 { font-size: 22px; font-weight: 700; color: var(--primary); margin-bottom: 4px; line-height: 1.3; }
+  .start-card .exam-selected-title { font-size: 15px; color: var(--accent); font-family: Arial, sans-serif; font-weight: 700; margin-bottom: 20px; }
   .start-card .subtitle { font-size: 14px; color: var(--muted); font-family: Arial, sans-serif; margin-bottom: 32px; }
-
   .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 32px; text-align: left; }
   .info-box { background: var(--bg); border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
   .info-box .label { font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
   .info-box .value { font-size: 14px; font-family: Arial, sans-serif; color: var(--text); font-weight: 600; }
-
   .instructions { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius); padding: 16px; margin-bottom: 28px; text-align: left; }
   .instructions p { font-size: 13px; font-family: Arial, sans-serif; color: #1e40af; line-height: 1.6; margin-bottom: 4px; }
   .instructions p:last-child { margin-bottom: 0; }
-
   .name-field { margin-bottom: 24px; text-align: left; }
   .name-field label { display: block; font-size: 13px; font-family: Arial, sans-serif; font-weight: 700; color: var(--text); margin-bottom: 6px; }
   .name-field input {
@@ -96,7 +114,6 @@
     font-size: 15px; font-family: Arial, sans-serif; color: var(--text); outline: none; transition: border-color 0.2s;
   }
   .name-field input:focus { border-color: var(--accent); }
-
   .btn-start {
     width: 100%; padding: 14px; background: var(--primary); color: white; border: none;
     border-radius: var(--radius); font-size: 16px; font-family: Arial, sans-serif; font-weight: 700;
@@ -107,7 +124,6 @@
   /* ── EXAM SCREEN ── */
   #screen-exam { display: none; flex-direction: column; min-height: 100vh; }
   #screen-exam.active { display: flex; }
-
   .exam-header {
     background: var(--primary); color: white; padding: 0 24px;
     display: flex; align-items: center; justify-content: space-between;
@@ -116,13 +132,17 @@
   }
   .exam-header .exam-title { font-size: 14px; font-family: Arial, sans-serif; font-weight: 700; letter-spacing: 0.5px; opacity: 0.9; }
   .exam-header .candidate-name { font-size: 13px; font-family: Arial, sans-serif; opacity: 0.7; }
-
-  .timer-block { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); border-radius: 6px; padding: 6px 14px; }
-  #timer-display { font-size: 20px; font-family: 'Courier New', monospace; font-weight: 700; letter-spacing: 2px; color: white; transition: color 0.3s; }
+  .timer-block {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.1); border-radius: 6px; padding: 6px 14px;
+    cursor: pointer; user-select: none; transition: background 0.2s;
+  }
+  .timer-block:hover { background: rgba(255,255,255,0.18); }
+  .timer-block .timer-eye { font-size: 13px; opacity: 0.7; }
+  #timer-display { font-size: 20px; font-family: 'Courier New', monospace; font-weight: 700; letter-spacing: 2px; color: white; transition: color 0.3s; min-width: 60px; text-align: center; }
   #timer-display.warning { color: #fbbf24; }
   #timer-display.danger { color: #f87171; animation: blink 1s infinite; }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-
   .exam-body { display: flex; flex: 1; overflow: hidden; }
 
   /* ── SIDEBAR ── */
@@ -149,19 +169,14 @@
   .task-pane { display: none; flex: 1; flex-direction: column; overflow: hidden; }
   .task-pane.active { display: flex; }
   .task-content { flex: 1; display: flex; gap: 0; overflow: hidden; }
-
   .prompt-panel { width: 42%; border-right: 1px solid var(--border); overflow-y: auto; padding: 24px; background: #fafafa; flex-shrink: 0; }
   .prompt-panel .task-label { font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
   .prompt-panel .task-instruction { font-size: 13px; font-family: Arial, sans-serif; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
-
   .task1-image { width: 100%; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 16px; display: block; }
-
   .prompt-box { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
   .prompt-box .prompt-type { font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
   .prompt-box .prompt-text { font-size: 14px; font-family: Arial, sans-serif; color: var(--text); line-height: 1.7; }
-
   .min-words-note { background: #fef9c3; border: 1px solid #fde047; border-radius: 6px; padding: 10px 14px; font-size: 12px; font-family: Arial, sans-serif; color: #713f12; }
-
   .write-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 24px; gap: 12px; }
   .write-panel .write-label { font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
   .write-panel textarea {
@@ -170,7 +185,6 @@
     resize: none; outline: none; transition: border-color 0.2s; background: white;
   }
   .write-panel textarea:focus { border-color: var(--accent); }
-
   .wordcount-bar { display: flex; align-items: center; gap: 12px; }
   .wordcount-text { font-size: 13px; font-family: Arial, sans-serif; font-weight: 600; color: var(--muted); min-width: 120px; transition: color 0.3s; }
   .wordcount-text.met { color: var(--success); }
@@ -205,6 +219,7 @@
   .summary-header .meta { font-size: 13px; font-family: Arial, sans-serif; opacity: 0.75; line-height: 1.6; }
   .summary-header .download-btn { background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.4); color: white; border-radius: var(--radius); padding: 8px 18px; font-size: 13px; font-family: Arial, sans-serif; font-weight: 700; cursor: pointer; transition: background 0.2s; white-space: nowrap; flex-shrink: 0; }
   .summary-header .download-btn:hover { background: rgba(255,255,255,0.28); }
+  .summary-header .download-btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
   .summary-body { background: white; border-radius: 0 0 12px 12px; border: 1px solid var(--border); border-top: none; overflow: hidden; }
   .summary-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); }
   .stat-box { padding: 16px 20px; border-right: 1px solid var(--border); text-align: center; }
@@ -236,12 +251,7 @@
     border: 3px solid #bfdbfe; border-top-color: #1e40af;
     border-radius: 50%; animation: spin 0.8s linear infinite;
   }
-  .feedback-loading-bar.error {
-    background: #fef2f2; border-color: #fecaca; color: #dc2626;
-  }
-  .download-btn:disabled {
-    opacity: 0.45; cursor: not-allowed; pointer-events: none;
-  }
+  .feedback-loading-bar.error { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
 
   @media print { body { background: white; } }
 </style>
@@ -251,22 +261,38 @@
 <!-- LOADING -->
 <div id="screen-loading" class="screen active">
   <div class="spinner"></div>
-  <div class="loading-text">Loading exam...</div>
+  <div class="loading-text">Loading exams...</div>
 </div>
 
 <!-- ERROR -->
 <div id="screen-error" class="screen">
   <div class="error-card">
-    <h2>Unable to load exam</h2>
-    <p>The questions file could not be loaded. Please contact your examiner or refresh the page.<br><br><span id="error-detail" style="font-size:11px;color:#9ca3af;"></span></p>
+    <h2>Unable to load exams</h2>
+    <p>The exam list could not be loaded. Please contact your examiner or refresh the page.<br><br><span id="error-detail" style="font-size:11px;color:#9ca3af;"></span></p>
+  </div>
+</div>
+
+<!-- HOME SCREEN -->
+<div id="screen-home" class="screen">
+  <div class="home-wrap">
+    <div class="home-logo">IELTS Academic Writing</div>
+    <h1 class="home-title">Writing Examination</h1>
+    <p class="home-sub">Academic Module &mdash; Select a practice exam to begin</p>
+    <div class="home-section-label">Available Exams</div>
+    <div class="exam-list" id="exam-list"></div>
+    <div class="home-admin-link">
+      <a href="admin.html">Admin Panel</a>
+    </div>
   </div>
 </div>
 
 <!-- START SCREEN -->
 <div id="screen-start" class="screen">
   <div class="start-card">
+    <button class="start-back" onclick="showScreen('home')">&#8592; Back to exam list</button>
     <div class="logo">IELTS Academic Writing</div>
     <h1>Writing Examination</h1>
+    <div class="exam-selected-title" id="start-exam-title"></div>
     <p class="subtitle">Academic Module &mdash; Timed Simulation</p>
     <div class="info-grid">
       <div class="info-box"><div class="label">Total Time</div><div class="value">60 Minutes</div></div>
@@ -279,6 +305,7 @@
       <p>&#8226; You may switch between Task 1 and Task 2 at any time.</p>
       <p>&#8226; Spend approximately 20 minutes on Task 1 and 40 minutes on Task 2.</p>
       <p>&#8226; Spell checking and grammar assistance are disabled.</p>
+      <p>&#8226; Click the timer to hide or show it during the exam.</p>
       <p>&#8226; When you finish, download your results file and submit it to your examiner.</p>
     </div>
     <div class="name-field">
@@ -297,8 +324,8 @@
       <div class="exam-title">IELTS Academic Writing Examination</div>
       <div class="candidate-name" id="header-name"></div>
     </div>
-    <div class="timer-block">
-      <span>&#9201;</span>
+    <div class="timer-block" onclick="toggleTimer()" title="Click to hide/show timer">
+      <span class="timer-eye" id="timer-eye">&#128065;</span>
       <span id="timer-display">60:00</span>
     </div>
   </div>
@@ -403,13 +430,12 @@
       </div>
       <button class="download-btn" id="download-btn" onclick="downloadHTML()" disabled>&#11015; Download Results (.html)</button>
     </div>
-      <div class="summary-body">
-        <!-- AI feedback status bar (shown while scoring, hidden when done) -->
-        <div class="feedback-loading-bar" id="feedback-loading-bar">
-          <div class="fb-spinner"></div>
-          <span id="feedback-loading-msg">Generating AI feedback — this takes about 10 seconds…</span>
-        </div>
-        <div class="summary-stats">
+    <div class="summary-body">
+      <div class="feedback-loading-bar" id="feedback-loading-bar">
+        <div class="fb-spinner"></div>
+        <span id="feedback-loading-msg">Generating AI feedback &mdash; this takes about 10 seconds&hellip;</span>
+      </div>
+      <div class="summary-stats">
         <div class="stat-box"><div class="s-label">Candidate</div><div class="s-value" id="sum-name" style="font-size:14px;">—</div></div>
         <div class="stat-box"><div class="s-label">Time Used</div><div class="s-value" id="sum-time">—</div></div>
         <div class="stat-box"><div class="s-label">Task 1 Words</div><div class="s-value" id="sum-wc1">—</div></div>
@@ -421,35 +447,90 @@
   </div>
 </div>
 
+<!-- Firebase SDK (modular, v10) -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB8264FOwRa9DeOy9u9GQdj0-4jtzeEw8E",
+  authDomain: "ielts-writing-simultor.firebaseapp.com",
+  projectId: "ielts-writing-simultor",
+  storageBucket: "ielts-writing-simultor.firebasestorage.app",
+  messagingSenderId: "291775940821",
+  appId: "1:291775940821:web:f3ad981e9ed5967ee1ba5c"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+// Expose submitResult globally so non-module scripts can call it
+window._submitResultToFirestore = async function(data) {
+  try {
+    await addDoc(collection(db, 'results'), {
+      ...data,
+      submittedAt: serverTimestamp()
+    });
+  } catch(e) {
+    console.warn('Firestore write failed (non-fatal):', e.message);
+  }
+};
+</script>
+
 <script>
 /* ── STATE ── */
-let questions = null;
-let timerInterval = null;
+let allExams        = [];
+let currentExam     = null;
+let timerInterval   = null;
 let secondsRemaining = 60 * 60;
-let examStartTime = null;
-let candidateName = '';
-let t1ImageDataURL = '';
+let examStartTime   = null;
+let candidateName   = '';
+let t1ImageDataURL  = '';
+let timerVisible    = true;
 
-/* ── LOAD QUESTIONS ── */
-(async function loadQuestions() {
+/* ── LOAD EXAMS ── */
+(async function loadExams() {
   try {
-    const resp = await fetch('questions.json?v=' + Date.now());
+    const resp = await fetch('exams.json?v=' + Date.now());
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    questions = await resp.json();
-    // pre-load image if present
-    if (questions.task1.image) {
-      t1ImageDataURL = questions.task1.image;
-    }
-    showScreen('start');
+    allExams = await resp.json();
+    renderHomeScreen();
+    showScreen('home');
   } catch(e) {
     document.getElementById('error-detail').textContent = e.message;
     showScreen('error');
   }
 })();
 
+/* ── HOME: RENDER EXAM LIST ── */
+function renderHomeScreen() {
+  const list = document.getElementById('exam-list');
+  const visible = allExams.filter(e => e.visible);
+  if (visible.length === 0) {
+    list.innerHTML = '<div class="home-empty">No exams are currently available. Please check back later.</div>';
+    return;
+  }
+  list.innerHTML = visible.map(exam => `
+    <div class="exam-card" onclick="selectExam('${exam.id}')">
+      <span class="ec-title">${escHTML(exam.title)}</span>
+      <span class="ec-arrow">&#8250;</span>
+    </div>
+  `).join('');
+}
+
+/* ── SELECT EXAM ── */
+function selectExam(id) {
+  currentExam = allExams.find(e => e.id === id);
+  if (!currentExam) return;
+  document.getElementById('start-exam-title').textContent = currentExam.title;
+  t1ImageDataURL = currentExam.task1.image || '';
+  showScreen('start');
+  setTimeout(() => document.getElementById('candidate-name').focus(), 100);
+}
+
 /* ── SCREEN HELPER ── */
 function showScreen(name) {
-  ['loading','error','start','exam','summary'].forEach(s => {
+  ['loading','error','home','start','exam','summary'].forEach(s => {
     const el = document.getElementById('screen-' + s);
     el.classList.toggle('active', s === name);
   });
@@ -459,7 +540,8 @@ function showScreen(name) {
 function countWords(t) { const s = t.trim(); return s ? s.split(/\s+/).length : 0; }
 function fmtTime(s) { return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
 function escHTML(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
           .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
 }
 
@@ -468,37 +550,64 @@ function startExam() {
   candidateName = document.getElementById('candidate-name').value.trim() || 'Candidate';
   document.getElementById('header-name').textContent = candidateName;
 
+  // Reset state for new exam
+  secondsRemaining = 60 * 60;
+  timerVisible = true;
+  document.getElementById('timer-display').textContent = '60:00';
+  document.getElementById('timer-display').className = '';
+  document.getElementById('timer-eye').textContent = '👁';
+  document.getElementById('textarea-1').value = '';
+  document.getElementById('textarea-2').value = '';
+  updateWordCount(1); updateWordCount(2);
+
   // Task 1
-  document.getElementById('t1-type').textContent = questions.task1.type || 'Chart / Graph';
-  document.getElementById('t1-prompt').innerHTML = questions.task1.prompt.replace(/\n/g,'<br>');
+  document.getElementById('t1-type').textContent = currentExam.task1.type || 'Chart / Graph';
+  document.getElementById('t1-prompt').innerHTML = escHTML(currentExam.task1.prompt).replace(/\n/g,'<br>');
   const img = document.getElementById('t1-image');
-  if (t1ImageDataURL) {
-    img.src = t1ImageDataURL;
-    img.style.display = 'block';
-  } else {
-    img.style.display = 'none';
-  }
+  if (t1ImageDataURL) { img.src = t1ImageDataURL; img.style.display = 'block'; }
+  else { img.style.display = 'none'; }
 
   // Task 2
-  document.getElementById('t2-type').textContent = questions.task2.type || 'Essay';
-  document.getElementById('t2-prompt').innerHTML = questions.task2.prompt.replace(/\n/g,'<br>');
+  document.getElementById('t2-type').textContent = currentExam.task2.type || 'Essay';
+  document.getElementById('t2-prompt').innerHTML = escHTML(currentExam.task2.prompt).replace(/\n/g,'<br>');
 
   showScreen('exam');
   examStartTime = new Date();
   startTimer();
+  switchTab(1);
   document.getElementById('textarea-1').focus();
 }
 
 /* ── TIMER ── */
 function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
   const disp = document.getElementById('timer-display');
   timerInterval = setInterval(() => {
     secondsRemaining--;
+    if (timerVisible) {
+      disp.textContent = fmtTime(secondsRemaining);
+      if (secondsRemaining <= 600 && secondsRemaining > 120) disp.className = 'warning';
+      else if (secondsRemaining <= 120) disp.className = 'danger';
+    }
+    if (secondsRemaining <= 0) { clearInterval(timerInterval); disp.textContent = '00:00'; finalize(); }
+  }, 1000);
+}
+
+function toggleTimer() {
+  timerVisible = !timerVisible;
+  const disp = document.getElementById('timer-display');
+  const eye  = document.getElementById('timer-eye');
+  if (timerVisible) {
     disp.textContent = fmtTime(secondsRemaining);
     if (secondsRemaining <= 600 && secondsRemaining > 120) disp.className = 'warning';
     else if (secondsRemaining <= 120) disp.className = 'danger';
-    if (secondsRemaining <= 0) { clearInterval(timerInterval); disp.textContent = '00:00'; finalize(); }
-  }, 1000);
+    else disp.className = '';
+    eye.textContent = '👁';
+  } else {
+    disp.textContent = '--:--';
+    disp.className = '';
+    eye.textContent = '🙈';
+  }
 }
 
 /* ── TABS ── */
@@ -515,17 +624,17 @@ function updateWordCount(n) {
   const min = n===1 ? 150 : 250;
   const wc = countWords(document.getElementById('textarea-'+n).value);
   const pct = Math.min((wc/min)*100, 100);
-  const txt = document.getElementById('wc-text-'+n);
-  const fill = document.getElementById('wc-fill-'+n);
+  const txt   = document.getElementById('wc-text-'+n);
+  const fill  = document.getElementById('wc-fill-'+n);
   const badge = document.getElementById('wc-badge-'+n);
-  const sw = document.getElementById('sidebar-wc-'+n);
+  const sw    = document.getElementById('sidebar-wc-'+n);
   txt.textContent = wc + ' word' + (wc!==1?'s':'');
   fill.style.width = pct + '%';
   sw.textContent = wc + ' / ' + min + ' words';
   const met = wc >= min, close = wc >= min*0.85;
-  txt.className = 'wordcount-text' + (met?' met':close?' close':'');
-  fill.className = 'wc-progress-fill' + (met?' met':close?' close':'');
-  badge.className = 'wc-badge' + (met?' met':'');
+  txt.className   = 'wordcount-text'    + (met?' met':close?' close':'');
+  fill.className  = 'wc-progress-fill'  + (met?' met':close?' close':'');
+  badge.className = 'wc-badge'          + (met?' met':'');
   badge.textContent = met ? 'Min reached' : 'Min: '+min;
 }
 
@@ -546,88 +655,82 @@ function submitExam() { closeSubmitModal(); clearInterval(timerInterval); finali
 /* ── FINALIZE ── */
 function finalize() {
   const totalSecs = 3600 - secondsRemaining;
-  const timeUsed = Math.floor(totalSecs/60) + 'm ' + String(totalSecs%60).padStart(2,'0') + 's';
-  const t1 = document.getElementById('textarea-1').value;
-  const t2 = document.getElementById('textarea-2').value;
+  const timeUsed  = Math.floor(totalSecs/60) + 'm ' + String(totalSecs%60).padStart(2,'0') + 's';
+  const t1  = document.getElementById('textarea-1').value;
+  const t2  = document.getElementById('textarea-2').value;
   const wc1 = countWords(t1), wc2 = countWords(t2);
   const now = new Date().toLocaleString('en-GB',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
 
   document.getElementById('sum-name').textContent = candidateName;
   document.getElementById('sum-time').textContent = timeUsed;
-  document.getElementById('sum-wc1').textContent = wc1;
-  document.getElementById('sum-wc2').textContent = wc2;
-  document.getElementById('summary-meta').innerHTML = `Submitted: ${now}<br>Read-only view — AI feedback is being generated below`;
+  document.getElementById('sum-wc1').textContent  = wc1;
+  document.getElementById('sum-wc2').textContent  = wc2;
+  document.getElementById('summary-meta').innerHTML = `Submitted: ${now}<br>AI feedback is being generated below&hellip;`;
 
   const taskBlock = (num, type, prompt, text, wc, min) => {
-    const met = wc >= min;
+    const met   = wc >= min;
     const badge = `<span class="task-wc-badge ${met?'met-badge':'unmet-badge'}">${wc} words — ${met?'Min. met':'Below minimum'}</span>`;
-    const resp = text.trim()
+    const resp  = text.trim()
       ? `<div class="response-label">Response</div><div class="response-text">${escHTML(text)}</div>`
       : `<div class="response-label">Response</div><div class="empty-response">No response written.</div>`;
     return `<div class="task-header"><div class="task-title">Task ${num} — ${escHTML(type)}</div>${badge}</div>
             <div class="prompt-summary">${escHTML(prompt).replace(/\n/g,'<br>')}</div>${resp}`;
   };
 
-  document.getElementById('sum-task1').innerHTML = taskBlock(1, questions.task1.type, questions.task1.prompt, t1, wc1, 150);
-  document.getElementById('sum-task2').innerHTML = taskBlock(2, questions.task2.type, questions.task2.prompt, t2, wc2, 250);
+  document.getElementById('sum-task1').innerHTML = taskBlock(1, currentExam.task1.type, currentExam.task1.prompt, t1, wc1, 150);
+  document.getElementById('sum-task2').innerHTML = taskBlock(2, currentExam.task2.type, currentExam.task2.prompt, t2, wc2, 250);
 
   showScreen('summary');
   window.scrollTo(0,0);
 
-  // store for download
-  window._examData = { candidateName, timeUsed, now, wc1, wc2, t1, t2 };
-
-  // kick off AI scoring
+  window._examData = { candidateName, examId: currentExam.id, examTitle: currentExam.title, timeUsed, now, wc1, wc2, t1, t2 };
   scoreWithAI();
 }
 
 /* ── AI SCORING ── */
 async function scoreWithAI() {
-  const bar = document.getElementById('feedback-loading-bar');
-  const msg = document.getElementById('feedback-loading-msg');
+  const bar   = document.getElementById('feedback-loading-bar');
+  const msg   = document.getElementById('feedback-loading-msg');
   const dlBtn = document.getElementById('download-btn');
 
-  bar.classList.remove('hidden', 'error');
+  bar.classList.remove('hidden','error');
   dlBtn.disabled = true;
 
   try {
-    const d = window._examData;
+    const d   = window._examData;
     const res = await fetch('/api/score', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        task1: {
-          type: questions.task1.type || 'Chart / Graph',
-          prompt: questions.task1.prompt,
-          response: d.t1,
-        },
-        task2: {
-          type: questions.task2.type || 'Essay',
-          prompt: questions.task2.prompt,
-          response: d.t2,
-        },
+        task1: { type: currentExam.task1.type || 'Chart / Graph', prompt: currentExam.task1.prompt, response: d.t1 },
+        task2: { type: currentExam.task2.type || 'Essay',         prompt: currentExam.task2.prompt, response: d.t2 },
       }),
     });
-
-    if (!res.ok) {
-      throw new Error('Server returned ' + res.status);
-    }
-
+    if (!res.ok) throw new Error('Server returned ' + res.status);
     const fb = await res.json();
 
-    // Populate the feedback fields in the downloaded-file template
-    // (these are not visible on the summary screen itself — they live
-    //  inside the downloadHTML() output; we store them on _examData)
     window._examData.feedback = fb;
-
-    // Update the summary screen's task blocks with a live feedback panel
     renderFeedbackOnScreen(fb);
-
-    // Hide the loading bar and enable download
     bar.classList.add('hidden');
     dlBtn.disabled = false;
 
-  } catch (e) {
+    // Submit to Firestore (fire and forget)
+    if (typeof window._submitResultToFirestore === 'function') {
+      window._submitResultToFirestore({
+        candidateName: d.candidateName,
+        examId:        d.examId,
+        examTitle:     d.examTitle,
+        timeUsed:      d.timeUsed,
+        submittedDate: d.now,
+        wc1:           d.wc1,
+        wc2:           d.wc2,
+        task1Response: d.t1,
+        task2Response: d.t2,
+        feedback:      fb
+      });
+    }
+
+  } catch(e) {
     console.error('AI scoring failed:', e);
     bar.classList.add('error');
     bar.querySelector('.fb-spinner').style.display = 'none';
@@ -638,54 +741,43 @@ async function scoreWithAI() {
 
 /* ── RENDER FEEDBACK ON SUMMARY SCREEN ── */
 function renderFeedbackOnScreen(fb) {
-  function makeFeedbackBlock(taskNum, criteria, overallKey, overallCommentKey) {
-    const criteriaHTML = criteria.map(([p, label]) => `
+  function makeFeedbackBlock(criteria, overallKey, overallCommentKey) {
+    const rows = criteria.map(([p, label]) => `
       <div style="border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
         <div style="background:#f4f6f8;padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
           <span style="font-size:12px;font-weight:700;color:var(--primary);font-family:Arial,sans-serif">${label}</span>
-          <span style="font-size:12px;font-weight:700;padding:2px 12px;border-radius:99px;background:#e5e7eb;color:#374151;font-family:Arial,sans-serif">${escHTML(fb[p+'-band'] || '—')}</span>
+          <span style="font-size:12px;font-weight:700;padding:2px 12px;border-radius:99px;background:#e5e7eb;color:#374151;font-family:Arial,sans-serif">${escHTML(fb[p+'-band']||'—')}</span>
         </div>
-        <div style="padding:10px 14px;font-size:12px;color:#374151;line-height:1.6;font-family:Arial,sans-serif">${escHTML(fb[p+'-comment'] || '')}</div>
+        <div style="padding:10px 14px;font-size:12px;color:#374151;line-height:1.6;font-family:Arial,sans-serif">${escHTML(fb[p+'-comment']||'')}</div>
       </div>`).join('');
-
     return `
       <div style="margin-top:20px;border:2px solid var(--primary);border-radius:10px;overflow:hidden">
         <div style="background:var(--primary);color:white;padding:10px 16px;font-size:13px;font-weight:700;font-family:Arial,sans-serif">
           AI Feedback — Estimated Band Scores
         </div>
         <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
-          ${criteriaHTML}
+          ${rows}
           <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:14px 18px;display:flex;align-items:center;gap:16px;margin-top:4px">
             <div>
               <div style="font-size:11px;font-weight:700;color:#1e40af;font-family:Arial,sans-serif;margin-bottom:2px">Overall Band</div>
-              <div style="font-size:28px;font-weight:700;color:var(--primary);font-family:Arial,sans-serif">${escHTML(fb[overallKey] || '—')}</div>
+              <div style="font-size:28px;font-weight:700;color:var(--primary);font-family:Arial,sans-serif">${escHTML(fb[overallKey]||'—')}</div>
             </div>
-            <div style="font-size:12px;color:#374151;line-height:1.6;flex:1;font-family:Arial,sans-serif">${escHTML(fb[overallCommentKey] || '')}</div>
+            <div style="font-size:12px;color:#374151;line-height:1.6;flex:1;font-family:Arial,sans-serif">${escHTML(fb[overallCommentKey]||'')}</div>
           </div>
         </div>
       </div>`;
   }
 
-  const t1Criteria = [
-    ['fb1-ta', 'Task Achievement'],
-    ['fb1-cc', 'Coherence &amp; Cohesion'],
-    ['fb1-lr', 'Lexical Resource'],
-    ['fb1-gr', 'Grammatical Range &amp; Accuracy'],
-  ];
-  const t2Criteria = [
-    ['fb2-ta', 'Task Response'],
-    ['fb2-cc', 'Coherence &amp; Cohesion'],
-    ['fb2-lr', 'Lexical Resource'],
-    ['fb2-gr', 'Grammatical Range &amp; Accuracy'],
-  ];
-
-  const t1Block = document.getElementById('sum-task1');
-  if (t1Block) t1Block.insertAdjacentHTML('beforeend',
-    makeFeedbackBlock(1, t1Criteria, 'fb1-overall', 'fb1-overall-comment'));
-
-  const t2Block = document.getElementById('sum-task2');
-  if (t2Block) t2Block.insertAdjacentHTML('beforeend',
-    makeFeedbackBlock(2, t2Criteria, 'fb2-overall', 'fb2-overall-comment'));
+  const t1 = document.getElementById('sum-task1');
+  if (t1) t1.insertAdjacentHTML('beforeend', makeFeedbackBlock(
+    [['fb1-ta','Task Achievement'],['fb1-cc','Coherence &amp; Cohesion'],['fb1-lr','Lexical Resource'],['fb1-gr','Grammatical Range &amp; Accuracy']],
+    'fb1-overall','fb1-overall-comment'
+  ));
+  const t2 = document.getElementById('sum-task2');
+  if (t2) t2.insertAdjacentHTML('beforeend', makeFeedbackBlock(
+    [['fb2-ta','Task Response'],['fb2-cc','Coherence &amp; Cohesion'],['fb2-lr','Lexical Resource'],['fb2-gr','Grammatical Range &amp; Accuracy']],
+    'fb2-overall','fb2-overall-comment'
+  ));
 }
 
 /* ── HTML DOWNLOAD ── */
@@ -694,14 +786,12 @@ function downloadHTML() {
   if (!d) return;
   const wc1met = d.wc1 >= 150, wc2met = d.wc2 >= 250;
 
-  // Helper: read feedback value, falling back to placeholder text
   const fb = d.feedback || {};
-  function fbBand(id)    { return escHTML(fb[id] || '—'); }
-  function fbComment(id) { return escHTML(fb[id] || 'Awaiting examiner feedback.'); }
-  function fbOverall(id) { return escHTML(fb[id] || '—'); }
-  function fbOverallComment(id) { return escHTML(fb[id] || 'Overall comment will appear here.'); }
+  function fbBand(id)          { return escHTML(fb[id] || '—'); }
+  function fbComment(id)       { return escHTML(fb[id] || 'Awaiting examiner feedback.'); }
+  function fbOverall(id)       { return escHTML(fb[id] || '—'); }
+  function fbOverallCmt(id)    { return escHTML(fb[id] || 'Overall comment will appear here.'); }
 
-  // Build the image block for the downloaded file
   const imgBlock = t1ImageDataURL
     ? `<img src="${t1ImageDataURL}" style="max-width:100%;border-radius:8px;border:1px solid #d0d5dd;margin-bottom:16px;display:block;" alt="Task 1 chart">`
     : '';
@@ -738,8 +828,6 @@ function downloadHTML() {
   .rlabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#6b7280;margin-bottom:6px}
   .rtext{font-size:13px;font-family:Georgia,serif;line-height:1.9;color:#1a1a2e;white-space:pre-wrap;word-break:break-word}
   .empty{font-size:12px;color:#9ca3af;font-style:italic}
-
-  /* ── FEEDBACK SECTION (filled in by AI / examiner) ── */
   .feedback-section{margin-top:24px;border:2px solid #1a3c6e;border-radius:10px;overflow:hidden}
   .fb-header{background:#1a3c6e;color:white;padding:12px 18px;font-size:13px;font-weight:700;letter-spacing:.5px}
   .fb-body{padding:20px 18px;display:flex;flex-direction:column;gap:16px}
@@ -752,9 +840,7 @@ function downloadHTML() {
   .fb-overall-label{font-size:12px;font-weight:700;color:#1e40af}
   .fb-overall-band{font-size:28px;font-weight:700;color:#1a3c6e;min-width:48px}
   .fb-overall-comment{font-size:12px;color:#374151;line-height:1.6;flex:1}
-  .fb-empty-note{font-size:12px;color:#9ca3af;font-style:italic;padding:16px 0}
-  @media print{.print-btn{display:none!important}body{padding:0}
-    .wrap{max-width:100%}.hdr{border-radius:0}}
+  @media print{.print-btn{display:none!important}body{padding:0}.wrap{max-width:100%}.hdr{border-radius:0}}
 </style>
 </head>
 <body>
@@ -762,7 +848,7 @@ function downloadHTML() {
   <div class="hdr">
     <div>
       <h1>IELTS Academic Writing — Results</h1>
-      <div class="meta">Candidate: <strong>${escHTML(d.candidateName)}</strong><br>Submitted: ${escHTML(d.now)}</div>
+      <div class="meta">Candidate: <strong>${escHTML(d.candidateName)}</strong><br>Exam: ${escHTML(d.examTitle)}<br>Submitted: ${escHTML(d.now)}</div>
     </div>
     <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
   </div>
@@ -777,53 +863,21 @@ function downloadHTML() {
     <!-- TASK 1 -->
     <div class="task">
       <div class="task-hdr">
-        <div class="task-title">Task 1 — ${escHTML(questions.task1.type||'Chart')}</div>
+        <div class="task-title">Task 1 — ${escHTML(currentExam.task1.type||'Chart')}</div>
         <span class="wc-badge ${wc1met?'met':'unmet'}">${d.wc1} words — ${wc1met?'Min. met':'Below minimum'}</span>
       </div>
       ${imgBlock}
-      <div class="prompt-box">${escHTML(questions.task1.prompt).replace(/\n/g,'<br>')}</div>
+      <div class="prompt-box">${escHTML(currentExam.task1.prompt).replace(/\n/g,'<br>')}</div>
       <div class="rlabel">Candidate Response</div>
       ${d.t1.trim() ? `<div class="rtext">${escHTML(d.t1)}</div>` : '<div class="empty">No response written.</div>'}
-
-      <!-- FEEDBACK: TASK 1 — filled in by AI / examiner -->
       <div class="feedback-section" id="fb-task1">
         <div class="fb-header">Examiner Feedback — Task 1</div>
         <div class="fb-body">
-          <div class="fb-criterion">
-            <div class="fb-crit-header">
-              <span class="fb-crit-name">Task Achievement</span>
-              <span class="fb-band-pill" id="fb1-ta-band">${fbBand('fb1-ta-band')}</span>
-            </div>
-            <div class="fb-comment" id="fb1-ta-comment">${fbComment('fb1-ta-comment')}</div>
-          </div>
-          <div class="fb-criterion">
-            <div class="fb-crit-header">
-              <span class="fb-crit-name">Coherence &amp; Cohesion</span>
-              <span class="fb-band-pill" id="fb1-cc-band">${fbBand('fb1-cc-band')}</span>
-            </div>
-            <div class="fb-comment" id="fb1-cc-comment">${fbComment('fb1-cc-comment')}</div>
-          </div>
-          <div class="fb-criterion">
-            <div class="fb-crit-header">
-              <span class="fb-crit-name">Lexical Resource</span>
-              <span class="fb-band-pill" id="fb1-lr-band">${fbBand('fb1-lr-band')}</span>
-            </div>
-            <div class="fb-comment" id="fb1-lr-comment">${fbComment('fb1-lr-comment')}</div>
-          </div>
-          <div class="fb-criterion">
-            <div class="fb-crit-header">
-              <span class="fb-crit-name">Grammatical Range &amp; Accuracy</span>
-              <span class="fb-band-pill" id="fb1-gr-band">${fbBand('fb1-gr-band')}</span>
-            </div>
-            <div class="fb-comment" id="fb1-gr-comment">${fbComment('fb1-gr-comment')}</div>
-          </div>
-          <div class="fb-overall">
-            <div>
-              <div class="fb-overall-label">Task 1 Band</div>
-              <div class="fb-overall-band" id="fb1-overall">${fbOverall('fb1-overall')}</div>
-            </div>
-            <div class="fb-overall-comment" id="fb1-overall-comment">${fbOverallComment('fb1-overall-comment')}</div>
-          </div>
+          <div class="fb-criterion"><div class="fb-crit-header"><span class="fb-crit-name">Task Achievement</span><span class="fb-band-pill" id="fb1-ta-band">${fbBand('fb1-ta-band')}</span></div><div class="fb-comment" id="fb1-ta-comment">${fbComment('fb1-ta-comment')}</div></div>
+          <div class="fb-criterion"><div class="fb-crit-header"><span class="fb-crit-name">Coherence &amp; Cohesion</span><span class="fb-band-pill" id="fb1-cc-band">${fbBand('fb1-cc-band')}</span></div><div class="fb-comment" id="fb1-cc-comment">${fbComment('fb1-cc-comment')}</div></div>
+          <div class="fb-criterion"><div class="fb-crit-header"><span class="fb-crit-name">Lexical Resource</span><span class="fb-band-pill" id="fb1-lr-band">${fbBand('fb1-lr-band')}</span></div><div class="fb-comment" id="fb1-lr-comment">${fbComment('fb1-lr-comment')}</div></div>
+          <div class="fb-criterion"><div class="fb-crit-header"><span class="fb-crit-name">Grammatical Range &amp; Accuracy</span><span class="fb-band-pill" id="fb1-gr-band">${fbBand('fb1-gr-band')}</span></div><div class="fb-comment" id="fb1-gr-comment">${fbComment('fb1-gr-comment')}</div></div>
+          <div class="fb-overall"><div><div class="fb-overall-label">Task 1 Band</div><div class="fb-overall-band" id="fb1-overall">${fbOverall('fb1-overall')}</div></div><div class="fb-overall-comment" id="fb1-overall-comment">${fbOverallCmt('fb1-overall-comment')}</div></div>
         </div>
       </div>
     </div>
@@ -831,58 +885,26 @@ function downloadHTML() {
     <!-- TASK 2 -->
     <div class="task">
       <div class="task-hdr">
-        <div class="task-title">Task 2 — ${escHTML(questions.task2.type||'Essay')}</div>
+        <div class="task-title">Task 2 — ${escHTML(currentExam.task2.type||'Essay')}</div>
         <span class="wc-badge ${wc2met?'met':'unmet'}">${d.wc2} words — ${wc2met?'Min. met':'Below minimum'}</span>
       </div>
-      <div class="prompt-box">${escHTML(questions.task2.prompt).replace(/\n/g,'<br>')}</div>
+      <div class="prompt-box">${escHTML(currentExam.task2.prompt).replace(/\n/g,'<br>')}</div>
       <div class="rlabel">Candidate Response</div>
       ${d.t2.trim() ? `<div class="rtext">${escHTML(d.t2)}</div>` : '<div class="empty">No response written.</div>'}
-
-      <!-- FEEDBACK: TASK 2 — filled in by AI / examiner -->
       <div class="feedback-section" id="fb-task2">
         <div class="fb-header">Examiner Feedback — Task 2</div>
         <div class="fb-body">
-          <div class="fb-criterion">
-            <div class="fb-crit-header">
-              <span class="fb-crit-name">Task Response</span>
-              <span class="fb-band-pill" id="fb2-ta-band">${fbBand('fb2-ta-band')}</span>
-            </div>
-            <div class="fb-comment" id="fb2-ta-comment">${fbComment('fb2-ta-comment')}</div>
-          </div>
-          <div class="fb-criterion">
-            <div class="fb-crit-header">
-              <span class="fb-crit-name">Coherence &amp; Cohesion</span>
-              <span class="fb-band-pill" id="fb2-cc-band">${fbBand('fb2-cc-band')}</span>
-            </div>
-            <div class="fb-comment" id="fb2-cc-comment">${fbComment('fb2-cc-comment')}</div>
-          </div>
-          <div class="fb-criterion">
-            <div class="fb-crit-header">
-              <span class="fb-crit-name">Lexical Resource</span>
-              <span class="fb-band-pill" id="fb2-lr-band">${fbBand('fb2-lr-band')}</span>
-            </div>
-            <div class="fb-comment" id="fb2-lr-comment">${fbComment('fb2-lr-comment')}</div>
-          </div>
-          <div class="fb-criterion">
-            <div class="fb-crit-header">
-              <span class="fb-crit-name">Grammatical Range &amp; Accuracy</span>
-              <span class="fb-band-pill" id="fb2-gr-band">${fbBand('fb2-gr-band')}</span>
-            </div>
-            <div class="fb-comment" id="fb2-gr-comment">${fbComment('fb2-gr-comment')}</div>
-          </div>
-          <div class="fb-overall">
-            <div>
-              <div class="fb-overall-label">Task 2 Band</div>
-              <div class="fb-overall-band" id="fb2-overall">${fbOverall('fb2-overall')}</div>
-            </div>
-            <div class="fb-overall-comment" id="fb2-overall-comment">${fbOverallComment('fb2-overall-comment')}</div>
-          </div>
+          <div class="fb-criterion"><div class="fb-crit-header"><span class="fb-crit-name">Task Response</span><span class="fb-band-pill" id="fb2-ta-band">${fbBand('fb2-ta-band')}</span></div><div class="fb-comment" id="fb2-ta-comment">${fbComment('fb2-ta-comment')}</div></div>
+          <div class="fb-criterion"><div class="fb-crit-header"><span class="fb-crit-name">Coherence &amp; Cohesion</span><span class="fb-band-pill" id="fb2-cc-band">${fbBand('fb2-cc-band')}</span></div><div class="fb-comment" id="fb2-cc-comment">${fbComment('fb2-cc-comment')}</div></div>
+          <div class="fb-criterion"><div class="fb-crit-header"><span class="fb-crit-name">Lexical Resource</span><span class="fb-band-pill" id="fb2-lr-band">${fbBand('fb2-lr-band')}</span></div><div class="fb-comment" id="fb2-lr-comment">${fbComment('fb2-lr-comment')}</div></div>
+          <div class="fb-criterion"><div class="fb-crit-header"><span class="fb-crit-name">Grammatical Range &amp; Accuracy</span><span class="fb-band-pill" id="fb2-gr-band">${fbBand('fb2-gr-band')}</span></div><div class="fb-comment" id="fb2-gr-comment">${fbComment('fb2-gr-comment')}</div></div>
+          <div class="fb-overall"><div><div class="fb-overall-label">Task 2 Band</div><div class="fb-overall-band" id="fb2-overall">${fbOverall('fb2-overall')}</div></div><div class="fb-overall-comment" id="fb2-overall-comment">${fbOverallCmt('fb2-overall-comment')}</div></div>
         </div>
       </div>
     </div>
 
-  </div><!-- /body -->
-</div><!-- /wrap -->
+  </div>
+</div>
 </body>
 </html>`;
 
