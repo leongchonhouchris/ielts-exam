@@ -223,6 +223,26 @@
   .summary-task .response-text { font-size: 14px; font-family: 'Georgia', serif; line-height: 1.9; color: var(--text); white-space: pre-wrap; word-break: break-word; }
   .empty-response { font-size: 13px; font-family: Arial, sans-serif; color: var(--muted); font-style: italic; }
 
+  /* ── AI FEEDBACK LOADING STATE ── */
+  .feedback-loading-bar {
+    display: flex; align-items: center; gap: 12px;
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius);
+    padding: 14px 20px; margin: 0 32px 24px;
+    font-family: Arial, sans-serif; font-size: 13px; color: #1e40af;
+  }
+  .feedback-loading-bar.hidden { display: none; }
+  .feedback-loading-bar .fb-spinner {
+    width: 18px; height: 18px; flex-shrink: 0;
+    border: 3px solid #bfdbfe; border-top-color: #1e40af;
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  .feedback-loading-bar.error {
+    background: #fef2f2; border-color: #fecaca; color: #dc2626;
+  }
+  .download-btn:disabled {
+    opacity: 0.45; cursor: not-allowed; pointer-events: none;
+  }
+
   @media print { body { background: white; } }
 </style>
 </head>
@@ -381,10 +401,15 @@
         <h1>IELTS Academic Writing &mdash; Completed</h1>
         <div class="meta" id="summary-meta"></div>
       </div>
-      <button class="download-btn" onclick="downloadHTML()">&#11015; Download Results (.html)</button>
+      <button class="download-btn" id="download-btn" onclick="downloadHTML()" disabled>&#11015; Download Results (.html)</button>
     </div>
-    <div class="summary-body">
-      <div class="summary-stats">
+      <div class="summary-body">
+        <!-- AI feedback status bar (shown while scoring, hidden when done) -->
+        <div class="feedback-loading-bar" id="feedback-loading-bar">
+          <div class="fb-spinner"></div>
+          <span id="feedback-loading-msg">Generating AI feedback — this takes about 10 seconds…</span>
+        </div>
+        <div class="summary-stats">
         <div class="stat-box"><div class="s-label">Candidate</div><div class="s-value" id="sum-name" style="font-size:14px;">—</div></div>
         <div class="stat-box"><div class="s-label">Time Used</div><div class="s-value" id="sum-time">—</div></div>
         <div class="stat-box"><div class="s-label">Task 1 Words</div><div class="s-value" id="sum-wc1">—</div></div>
@@ -531,7 +556,7 @@ function finalize() {
   document.getElementById('sum-time').textContent = timeUsed;
   document.getElementById('sum-wc1').textContent = wc1;
   document.getElementById('sum-wc2').textContent = wc2;
-  document.getElementById('summary-meta').innerHTML = `Submitted: ${now}<br>Read-only view — download to submit to your examiner`;
+  document.getElementById('summary-meta').innerHTML = `Submitted: ${now}<br>Read-only view — AI feedback is being generated below`;
 
   const taskBlock = (num, type, prompt, text, wc, min) => {
     const met = wc >= min;
@@ -551,6 +576,116 @@ function finalize() {
 
   // store for download
   window._examData = { candidateName, timeUsed, now, wc1, wc2, t1, t2 };
+
+  // kick off AI scoring
+  scoreWithAI();
+}
+
+/* ── AI SCORING ── */
+async function scoreWithAI() {
+  const bar = document.getElementById('feedback-loading-bar');
+  const msg = document.getElementById('feedback-loading-msg');
+  const dlBtn = document.getElementById('download-btn');
+
+  bar.classList.remove('hidden', 'error');
+  dlBtn.disabled = true;
+
+  try {
+    const d = window._examData;
+    const res = await fetch('/api/score', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        task1: {
+          type: questions.task1.type || 'Chart / Graph',
+          prompt: questions.task1.prompt,
+          response: d.t1,
+        },
+        task2: {
+          type: questions.task2.type || 'Essay',
+          prompt: questions.task2.prompt,
+          response: d.t2,
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error('Server returned ' + res.status);
+    }
+
+    const fb = await res.json();
+
+    // Populate the feedback fields in the downloaded-file template
+    // (these are not visible on the summary screen itself — they live
+    //  inside the downloadHTML() output; we store them on _examData)
+    window._examData.feedback = fb;
+
+    // Update the summary screen's task blocks with a live feedback panel
+    renderFeedbackOnScreen(fb);
+
+    // Hide the loading bar and enable download
+    bar.classList.add('hidden');
+    dlBtn.disabled = false;
+
+  } catch (e) {
+    console.error('AI scoring failed:', e);
+    bar.classList.add('error');
+    bar.querySelector('.fb-spinner').style.display = 'none';
+    msg.textContent = 'Feedback could not be generated (' + e.message + '). You can still download your results.';
+    dlBtn.disabled = false;
+  }
+}
+
+/* ── RENDER FEEDBACK ON SUMMARY SCREEN ── */
+function renderFeedbackOnScreen(fb) {
+  function makeFeedbackBlock(taskNum, criteria, overallKey, overallCommentKey) {
+    const criteriaHTML = criteria.map(([p, label]) => `
+      <div style="border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
+        <div style="background:#f4f6f8;padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12px;font-weight:700;color:var(--primary);font-family:Arial,sans-serif">${label}</span>
+          <span style="font-size:12px;font-weight:700;padding:2px 12px;border-radius:99px;background:#e5e7eb;color:#374151;font-family:Arial,sans-serif">${escHTML(fb[p+'-band'] || '—')}</span>
+        </div>
+        <div style="padding:10px 14px;font-size:12px;color:#374151;line-height:1.6;font-family:Arial,sans-serif">${escHTML(fb[p+'-comment'] || '')}</div>
+      </div>`).join('');
+
+    return `
+      <div style="margin-top:20px;border:2px solid var(--primary);border-radius:10px;overflow:hidden">
+        <div style="background:var(--primary);color:white;padding:10px 16px;font-size:13px;font-weight:700;font-family:Arial,sans-serif">
+          AI Feedback — Estimated Band Scores
+        </div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+          ${criteriaHTML}
+          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:14px 18px;display:flex;align-items:center;gap:16px;margin-top:4px">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#1e40af;font-family:Arial,sans-serif;margin-bottom:2px">Overall Band</div>
+              <div style="font-size:28px;font-weight:700;color:var(--primary);font-family:Arial,sans-serif">${escHTML(fb[overallKey] || '—')}</div>
+            </div>
+            <div style="font-size:12px;color:#374151;line-height:1.6;flex:1;font-family:Arial,sans-serif">${escHTML(fb[overallCommentKey] || '')}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  const t1Criteria = [
+    ['fb1-ta', 'Task Achievement'],
+    ['fb1-cc', 'Coherence &amp; Cohesion'],
+    ['fb1-lr', 'Lexical Resource'],
+    ['fb1-gr', 'Grammatical Range &amp; Accuracy'],
+  ];
+  const t2Criteria = [
+    ['fb2-ta', 'Task Response'],
+    ['fb2-cc', 'Coherence &amp; Cohesion'],
+    ['fb2-lr', 'Lexical Resource'],
+    ['fb2-gr', 'Grammatical Range &amp; Accuracy'],
+  ];
+
+  const t1Block = document.getElementById('sum-task1');
+  if (t1Block) t1Block.insertAdjacentHTML('beforeend',
+    makeFeedbackBlock(1, t1Criteria, 'fb1-overall', 'fb1-overall-comment'));
+
+  const t2Block = document.getElementById('sum-task2');
+  if (t2Block) t2Block.insertAdjacentHTML('beforeend',
+    makeFeedbackBlock(2, t2Criteria, 'fb2-overall', 'fb2-overall-comment'));
 }
 
 /* ── HTML DOWNLOAD ── */
@@ -558,6 +693,13 @@ function downloadHTML() {
   const d = window._examData;
   if (!d) return;
   const wc1met = d.wc1 >= 150, wc2met = d.wc2 >= 250;
+
+  // Helper: read feedback value, falling back to placeholder text
+  const fb = d.feedback || {};
+  function fbBand(id)    { return escHTML(fb[id] || '—'); }
+  function fbComment(id) { return escHTML(fb[id] || 'Awaiting examiner feedback.'); }
+  function fbOverall(id) { return escHTML(fb[id] || '—'); }
+  function fbOverallComment(id) { return escHTML(fb[id] || 'Overall comment will appear here.'); }
 
   // Build the image block for the downloaded file
   const imgBlock = t1ImageDataURL
@@ -597,7 +739,7 @@ function downloadHTML() {
   .rtext{font-size:13px;font-family:Georgia,serif;line-height:1.9;color:#1a1a2e;white-space:pre-wrap;word-break:break-word}
   .empty{font-size:12px;color:#9ca3af;font-style:italic}
 
-  /* ── FEEDBACK SECTION (filled in by examiner) ── */
+  /* ── FEEDBACK SECTION (filled in by AI / examiner) ── */
   .feedback-section{margin-top:24px;border:2px solid #1a3c6e;border-radius:10px;overflow:hidden}
   .fb-header{background:#1a3c6e;color:white;padding:12px 18px;font-size:13px;font-weight:700;letter-spacing:.5px}
   .fb-body{padding:20px 18px;display:flex;flex-direction:column;gap:16px}
@@ -643,44 +785,44 @@ function downloadHTML() {
       <div class="rlabel">Candidate Response</div>
       ${d.t1.trim() ? `<div class="rtext">${escHTML(d.t1)}</div>` : '<div class="empty">No response written.</div>'}
 
-      <!-- FEEDBACK: TASK 1 — filled in by examiner -->
+      <!-- FEEDBACK: TASK 1 — filled in by AI / examiner -->
       <div class="feedback-section" id="fb-task1">
         <div class="fb-header">Examiner Feedback — Task 1</div>
         <div class="fb-body">
           <div class="fb-criterion">
             <div class="fb-crit-header">
               <span class="fb-crit-name">Task Achievement</span>
-              <span class="fb-band-pill" id="fb1-ta-band">—</span>
+              <span class="fb-band-pill" id="fb1-ta-band">${fbBand('fb1-ta-band')}</span>
             </div>
-            <div class="fb-comment" id="fb1-ta-comment">Awaiting examiner feedback.</div>
+            <div class="fb-comment" id="fb1-ta-comment">${fbComment('fb1-ta-comment')}</div>
           </div>
           <div class="fb-criterion">
             <div class="fb-crit-header">
               <span class="fb-crit-name">Coherence &amp; Cohesion</span>
-              <span class="fb-band-pill" id="fb1-cc-band">—</span>
+              <span class="fb-band-pill" id="fb1-cc-band">${fbBand('fb1-cc-band')}</span>
             </div>
-            <div class="fb-comment" id="fb1-cc-comment">Awaiting examiner feedback.</div>
+            <div class="fb-comment" id="fb1-cc-comment">${fbComment('fb1-cc-comment')}</div>
           </div>
           <div class="fb-criterion">
             <div class="fb-crit-header">
               <span class="fb-crit-name">Lexical Resource</span>
-              <span class="fb-band-pill" id="fb1-lr-band">—</span>
+              <span class="fb-band-pill" id="fb1-lr-band">${fbBand('fb1-lr-band')}</span>
             </div>
-            <div class="fb-comment" id="fb1-lr-comment">Awaiting examiner feedback.</div>
+            <div class="fb-comment" id="fb1-lr-comment">${fbComment('fb1-lr-comment')}</div>
           </div>
           <div class="fb-criterion">
             <div class="fb-crit-header">
               <span class="fb-crit-name">Grammatical Range &amp; Accuracy</span>
-              <span class="fb-band-pill" id="fb1-gr-band">—</span>
+              <span class="fb-band-pill" id="fb1-gr-band">${fbBand('fb1-gr-band')}</span>
             </div>
-            <div class="fb-comment" id="fb1-gr-comment">Awaiting examiner feedback.</div>
+            <div class="fb-comment" id="fb1-gr-comment">${fbComment('fb1-gr-comment')}</div>
           </div>
           <div class="fb-overall">
             <div>
               <div class="fb-overall-label">Task 1 Band</div>
-              <div class="fb-overall-band" id="fb1-overall">—</div>
+              <div class="fb-overall-band" id="fb1-overall">${fbOverall('fb1-overall')}</div>
             </div>
-            <div class="fb-overall-comment" id="fb1-overall-comment">Overall comment will appear here.</div>
+            <div class="fb-overall-comment" id="fb1-overall-comment">${fbOverallComment('fb1-overall-comment')}</div>
           </div>
         </div>
       </div>
@@ -696,44 +838,44 @@ function downloadHTML() {
       <div class="rlabel">Candidate Response</div>
       ${d.t2.trim() ? `<div class="rtext">${escHTML(d.t2)}</div>` : '<div class="empty">No response written.</div>'}
 
-      <!-- FEEDBACK: TASK 2 — filled in by examiner -->
+      <!-- FEEDBACK: TASK 2 — filled in by AI / examiner -->
       <div class="feedback-section" id="fb-task2">
         <div class="fb-header">Examiner Feedback — Task 2</div>
         <div class="fb-body">
           <div class="fb-criterion">
             <div class="fb-crit-header">
               <span class="fb-crit-name">Task Response</span>
-              <span class="fb-band-pill" id="fb2-ta-band">—</span>
+              <span class="fb-band-pill" id="fb2-ta-band">${fbBand('fb2-ta-band')}</span>
             </div>
-            <div class="fb-comment" id="fb2-ta-comment">Awaiting examiner feedback.</div>
+            <div class="fb-comment" id="fb2-ta-comment">${fbComment('fb2-ta-comment')}</div>
           </div>
           <div class="fb-criterion">
             <div class="fb-crit-header">
               <span class="fb-crit-name">Coherence &amp; Cohesion</span>
-              <span class="fb-band-pill" id="fb2-cc-band">—</span>
+              <span class="fb-band-pill" id="fb2-cc-band">${fbBand('fb2-cc-band')}</span>
             </div>
-            <div class="fb-comment" id="fb2-cc-comment">Awaiting examiner feedback.</div>
+            <div class="fb-comment" id="fb2-cc-comment">${fbComment('fb2-cc-comment')}</div>
           </div>
           <div class="fb-criterion">
             <div class="fb-crit-header">
               <span class="fb-crit-name">Lexical Resource</span>
-              <span class="fb-band-pill" id="fb2-lr-band">—</span>
+              <span class="fb-band-pill" id="fb2-lr-band">${fbBand('fb2-lr-band')}</span>
             </div>
-            <div class="fb-comment" id="fb2-lr-comment">Awaiting examiner feedback.</div>
+            <div class="fb-comment" id="fb2-lr-comment">${fbComment('fb2-lr-comment')}</div>
           </div>
           <div class="fb-criterion">
             <div class="fb-crit-header">
               <span class="fb-crit-name">Grammatical Range &amp; Accuracy</span>
-              <span class="fb-band-pill" id="fb2-gr-band">—</span>
+              <span class="fb-band-pill" id="fb2-gr-band">${fbBand('fb2-gr-band')}</span>
             </div>
-            <div class="fb-comment" id="fb2-gr-comment">Awaiting examiner feedback.</div>
+            <div class="fb-comment" id="fb2-gr-comment">${fbComment('fb2-gr-comment')}</div>
           </div>
           <div class="fb-overall">
             <div>
               <div class="fb-overall-label">Task 2 Band</div>
-              <div class="fb-overall-band" id="fb2-overall">—</div>
+              <div class="fb-overall-band" id="fb2-overall">${fbOverall('fb2-overall')}</div>
             </div>
-            <div class="fb-overall-comment" id="fb2-overall-comment">Overall comment will appear here.</div>
+            <div class="fb-overall-comment" id="fb2-overall-comment">${fbOverallComment('fb2-overall-comment')}</div>
           </div>
         </div>
       </div>
