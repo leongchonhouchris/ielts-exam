@@ -2,7 +2,8 @@
 # No build step needed — pure static files
 
 [build]
-  publish = "."
+  command   = "node build.js"
+  publish   = "dist"
   functions = "netlify/functions"
 
 [functions]
